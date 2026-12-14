@@ -9,8 +9,8 @@ import { buildCharacter, disposeCharacter, type Env } from "../../kit/character/
 import { addSkeletonOverlay, skeletonDebugDefault } from "../../kit/character/debug";
 import { mountWorld } from "./world";
 import { mountAnim } from "./anim";
-import { POSES } from "./acting";
-import { camAt, shotAt } from "./shots";
+import { POSES, isNight } from "./acting";
+import { camAt, shotAt, DIPS } from "./shots";
 import { WIDTH, HEIGHT, D_SCALE } from "./layout";
 import WORDS from "./words_id.json";
 
@@ -33,13 +33,14 @@ const Inner: React.FC<{ skeleton: boolean; from: number }> = ({ skeleton, from }
   const camD = W.chars.worldToLocal(cam.position.clone()), qInv = W.chars.getWorldQuaternion(new THREE.Quaternion()).invert();
   const keyD = new THREE.Vector3(...e.character.key.dir).applyQuaternion(qInv);
   const env: Env = { cam: [camD.x, camD.y, camD.z], light: [keyD.x, keyD.y, keyD.z], shadow: e.character.shadow, shadowStrength: e.character.shadowStrength, shadowLength: e.character.shadowLength };
-  const poses = POSES.map((c) => ({ ...c, p: c.pose(F) }));
+  const poses = POSES.filter((c) => c.on(F)).map((c) => ({ ...c, p: c.pose(F) }));
   const hand = (id: string) => { const p = poses.find((q) => q.id === id)!.p.handR as number[]; return new THREE.Vector3(p[0] * D_SCALE, p[1] * D_SCALE, p[2] * D_SCALE); };
-  A.update(F, cam, { hero: hand("hero"), trader1: hand("trader1") });
+  A.update(F, cam, { hero: hand("hero"), trader1: poses.some((q) => q.id === "trader1") ? hand("trader1") : undefined });
+  const night = isNight(F), lamps = night ? [{ pos: [A.lampAt.x / D_SCALE, (A.lampAt.y + 0.2) / D_SCALE, A.lampAt.z / D_SCALE] as [number, number, number], color: "#ffab4a", strength: 1.1, reach: 4 }] : [];
   useLayoutEffect(() => {
     const gs = poses.map((c) => { const g = buildCharacter(c.p, c.style, env); if (skeleton) addSkeletonOverlay(g); return g; });
     gs.forEach((g) => W.chars.add(g));
-    W.siteLight(W.chars, e);
+    W.siteLight(W.chars, e, lamps);
     invalidate();
     return () => gs.forEach((g) => { W.chars.remove(g); disposeCharacter(g); });
   });
@@ -67,12 +68,18 @@ const Captions: React.FC<{ from: number }> = ({ from }) => {
   );
 };
 
+/** a 6-frame dip through deep blue where the story jumps in time (night / next morning) */
+const Dip: React.FC<{ from: number }> = ({ from }) => { const F = useCurrentFrame() + from; let o = 0;
+  for (const d of DIPS) o = Math.max(o, 1 - Math.min(1, Math.abs(F - d + 0.5) / 4));
+  return o > 0 ? <AbsoluteFill style={{ backgroundColor: "#0b1230", opacity: o * 0.92, pointerEvents: "none" }} /> : null; };
+
 export const KendiBasah: React.FC<ShortProps> = ({ skeleton, captions = true, from = 0 }) => (
   <AbsoluteFill style={{ backgroundColor: "#dfe7e4" }}>
     <ThreeCanvas width={WIDTH} height={HEIGHT} shadows gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 87.7, near: 0.03, far: 2500 }}>
       <Inner skeleton={skeleton ?? skeletonDebugDefault()} from={from} />
     </ThreeCanvas>
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 70% at 50% 48%, rgba(0,0,0,0) 62%, rgba(40,20,10,0.2) 100%)", pointerEvents: "none" }} />
+    <Dip from={from} />
     {captions && <Captions from={from} />}
     <Sequence from={-from}><Audio src={staticFile("voice/kendi_basah_id.wav")} /></Sequence>
   </AbsoluteFill>

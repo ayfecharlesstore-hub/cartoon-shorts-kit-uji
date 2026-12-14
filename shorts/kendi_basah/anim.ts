@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { mt, COL } from "./market";
 import { haloTex } from "./lights";
-import { gayungAt, fanAt, eggplantAt, lidAngle, LID_OPEN, EGG_DROP } from "./acting";
+import { gayungAt, fanAt, eggplantAt, lidAngle, LID_OPEN, EGG_DROP, kendiState, isNight } from "./acting";
 import { KENDI, kendiRadius, CHEST, STALLS_BG } from "./layout";
 import type { World } from "./world";
 
@@ -35,24 +35,53 @@ export const mountAnim = (W: World) => {
   // ---- flies over the wilted tray (tiny dark dots on loops) ----
   const flies = Array.from({ length: 3 }, () => { const f = new THREE.Mesh(new THREE.SphereGeometry(0.008, 6, 4), mt("#1a1210")); root.add(f); return f; });
 
+  // ---- night: the pelita (oil lamp) on the ground by the kendi, its warm light, and the sack of sand ----
+  const lampAt = new THREE.Vector3(KENDI.at[0] + 0.55, 0, KENDI.at[1] + 0.45);
+  const pelita = new THREE.Group(); { const body = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.1, 14), mt("#8a5a32", 0.3)); body.position.y = 0.05;
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.06, 8), mt("#5a3a22")); neck.position.y = 0.13; pelita.add(body, neck); pelita.traverse((o) => { o.castShadow = true; }); }
+  const flame = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffd27a" })); flame.scale.set(1, 1.9, 1); flame.position.y = 0.19; flame.userData.noInk = true; pelita.add(flame);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: "#ffb24a", transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); glow.scale.setScalar(0.7); glow.position.y = 0.19; pelita.add(glow);
+  const lampLight = new THREE.PointLight("#ffab4a", 0, 4.5, 1.6); lampLight.position.y = 0.3; lampLight.castShadow = false; pelita.add(lampLight);
+  pelita.position.copy(lampAt); root.add(pelita);
+  const sack = new THREE.Group(); { const s = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), mt("#cfae7a")); s.scale.set(1, 1.1, 0.85); s.position.y = 0.22; const top = new THREE.Mesh(new THREE.CircleGeometry(0.15, 16), mt(COL.sand)); top.rotation.x = -Math.PI / 2; top.position.y = 0.42; sack.add(s, top); sack.traverse((o) => { o.castShadow = true; }); }
+  sack.position.set(KENDI.at[0] + 0.05, 0, KENDI.at[1] - 0.6); root.add(sack);
+  // what the gayung holds: a disc of water or sand in the bowl; the sand stream
+  const fill = new THREE.Mesh(new THREE.CircleGeometry(0.06, 16), mt("#9fdcff", 0.6)); fill.rotation.x = -Math.PI / 2; fill.position.y = -0.02; W.gayung.add(fill);
+  const sandM = mt(COL.sand), sandStream = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.02, 1, 8, 1, true), sandM); sandStream.userData.noInk = true; root.add(sandStream);
+  const grains = Array.from({ length: 10 }, () => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.008, 6, 4), sandM); root.add(b); return b; });
+  const henHome = W.hens.map((h) => h.position.clone());
+
   const v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   return {
+    lampAt,
     update: (F: number, cam: THREE.Camera, hands: { hero?: THREE.Vector3; trader1?: THREE.Vector3 }) => {
       const t = F / 30;
       // gayung: in the hero's hand (the hand ball's world position), bowl towards the kendi, tilted by the pour
       const g = gayungAt(F), gy = W.gayung, hp = hands.hero ?? new THREE.Vector3(...g.hand);
       // local +x (the handle) points back at the hero: rotation.y = atan2(tk.z, −tk.x); +z tilt lowers the bowl's lip (−x) to pour
       const dir = Math.atan2(g.toKendi[1], -g.toKendi[0]);
-      gy.position.copy(hp).add(new THREE.Vector3(g.toKendi[0] * 0.2, -0.02, g.toKendi[1] * 0.2)); gy.rotation.set(0, dir, 0); gy.rotateZ(1.1 * g.pour);
+      if (g.held) { gy.position.copy(hp).add(new THREE.Vector3(g.toKendi[0] * 0.2, -0.02, g.toKendi[1] * 0.2)); gy.rotation.set(0, dir, 0); gy.rotateZ(1.1 * g.pour); }
+      else { gy.position.set(g.hand[0], 0.07, g.hand[2]); gy.rotation.set(0, dir + 0.8, 0); }
+      fill.visible = g.load !== "none"; (fill.material as THREE.MeshStandardMaterial).color.set(g.load === "sand" ? COL.sand : "#9fdcff");
       // stream from the lip of the bowl to the sand in the kendi's mouth
-      const lip = gy.localToWorld(v.set(-0.07, 0.0, 0)).clone(), bottom = new THREE.Vector3(lip.x, KENDI.height - 0.07, lip.z), L = Math.max(0.01, lip.y - bottom.y), on = g.pour > 0.35;
+      const ks = kendiState(F), lip = gy.localToWorld(v.set(-0.07, 0.0, 0)).clone(), bottom = new THREE.Vector3(lip.x, KENDI.height - 0.07 - (1 - ks.sand) * 0.45, lip.z), L = Math.max(0.01, lip.y - bottom.y);
+      const on = g.pour > 0.35 && g.load === "water" && g.held, sandOn = g.pour > 0.35 && g.load === "sand";
+      sandStream.visible = sandOn; sandStream.position.copy(lip).add(bottom).multiplyScalar(0.5); sandStream.scale.set(1, L, 1);
+      grains.forEach((b, i) => { const q = ((t * 2.0 + i / grains.length) % 1); b.visible = sandOn; b.position.set(lip.x + 0.015 * Math.sin(i * 5 + t * 7), lip.y - q * L, lip.z + 0.015 * Math.cos(i * 3 + t * 5)); });
+      // the kendi: carried small pot, sand level, wetness, no vegetables at night
+      if (ks.carried) W.kendi.setBuild({ inner: new THREE.Vector3(ks.carried[0] - KENDI.at[0], ks.carried[1], ks.carried[2] - KENDI.at[1]), sand: ks.sand, veg: ks.veg });
+      else W.kendi.setBuild({ inner: ks.inner, sand: ks.sand, veg: ks.veg });
+      W.kendi.setWet(ks.wet);
+      // night props
+      const night = isNight(F); pelita.visible = night; sack.visible = night; lampLight.intensity = night ? 2.2 * (0.85 + 0.15 * Math.sin(t * 23) * Math.sin(t * 7.3)) : 0;
+      flame.scale.set(1, 1.9 + 0.25 * Math.sin(t * 19), 1); glow.material.opacity = 0.65 + 0.15 * Math.sin(t * 17);
       stream.visible = on; stream.position.copy(lip).add(bottom).multiplyScalar(0.5); stream.scale.set(0.6 + 0.6 * g.pour, L, 0.6 + 0.6 * g.pour);
       beads.forEach((b, i) => { const k = ((t * 2.4 + i / beads.length) % 1); b.visible = on; b.position.set(lip.x + 0.01 * Math.sin(i * 3 + t * 9), lip.y - k * L, lip.z + 0.01 * Math.cos(i * 2 + t * 7)); });
       splash.visible = on; splash.position.set(bottom.x, bottom.y + 0.004, bottom.z); const sp = 1 + 0.4 * Math.sin(t * 20); splash.scale.set(sp, sp, sp);
       // the big drop: slides from the belly down the wall on the camera side, falls, repeats every 40 f
       const k = KENDI.at, ca = Math.atan2(cam.position.x - k[0], cam.position.z - k[1]) + 0.25, cyc = (F % 40) / 40, y = cyc < 0.75 ? KENDI.height * (0.62 - 0.5 * ease(cyc / 0.75)) : Math.max(0.0, KENDI.height * 0.12 - 2.5 * (cyc - 0.75));
       const r = kendiRadius(Math.min(KENDI.height, Math.max(0, y))) + 0.008 + (cyc >= 0.75 ? 0.03 * (cyc - 0.75) * 4 : 0);
-      drop.position.set(k[0] + r * Math.sin(ca), y + 0.01, k[1] + r * Math.cos(ca)); drop.scale.set(1, cyc < 0.75 ? 1.3 : 1.6, 1); drop.visible = y > 0.012;
+      drop.position.set(k[0] + r * Math.sin(ca), y + 0.01, k[1] + r * Math.cos(ca)); drop.scale.set(1, cyc < 0.75 ? 1.3 : 1.6, 1); drop.visible = y > 0.012 && kendiState(F).wet > 0.8;
       // fan in trader 1's hand, waving
       const f = fanAt(F); fan.visible = f.on; if (hands.trader1) fan.position.copy(hands.trader1); fan.rotation.set(0.2, 0.6, 0.45 * f.k);
       // eggplant: in her hand, drooping, then falling and tumbling to the ground
@@ -69,7 +98,9 @@ export const mountAnim = (W: World) => {
         const sz = 0.18 + 0.35 * ph; s.scale.set(sz, sz, sz); (s.material as THREE.SpriteMaterial).opacity = open * 0.32 * Math.sin(Math.PI * ph); });
       flies.forEach((fl, i) => { const a = t * (2.2 + i * 0.7) + i * 2; fl.position.set(leafFrom[0] - 0.2 + 0.14 * Math.cos(a), leafFrom[1] + 0.2 + 0.05 * Math.sin(a * 1.7), leafFrom[2] + 0.12 * Math.sin(a)); });
       // hens peck now and then
-      W.hens.forEach((h, i) => { const p = Math.max(0, Math.sin(t * 2.2 + i * 2.1)) ** 6; h.rotation.z = -0.5 * p; h.position.y = 0; });
+      W.hens.forEach((h, i) => { const p = Math.max(0, Math.sin(t * 2.2 + i * 2.1)) ** 6, run = Math.max(0, F - 790 - 4 * i) / 30;
+        h.visible = !isNight(F); h.rotation.z = run > 0 ? 0.15 * Math.sin(F * 1.3) : -0.5 * p; h.position.copy(henHome[i]);
+        if (run > 0 && F < 854) { h.position.x += 2.6 * run; h.position.z += (i ? 0.6 : -0.4) * run; h.position.y = 0.04 * Math.abs(Math.sin(F * 0.9)); h.rotation.y = i ? 0.2 : -0.2; } });
       void up;
     },
   };

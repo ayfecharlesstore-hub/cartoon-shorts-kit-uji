@@ -112,7 +112,7 @@ export const stall = (s: StallSpec, seed: number, goods: (B: Builder) => void): 
 };
 
 // ---------- the KENDI: outer clay pot (wet: dark, glossy, beaded with drops), sand ring, inner pot with tomatoes ----------
-export type KendiObj = THREE.Group & { setWet: (k: number) => void };
+export type KendiObj = THREE.Group & { setWet: (k: number) => void; /** build state: inner = 0 hidden … 1 seated (or a local position while it is carried), sand 0-1, veg on/off */ setBuild: (o: { inner?: number | THREE.Vector3; sand?: number; veg?: boolean }) => void; innerG: THREE.Group };
 export const kendi = (wet = 1): KendiObj => {
   const H = KENDI.height, prof: THREE.Vector2[] = [];
   for (let i = 0; i <= 28; i++) { const y = (i / 28) * H; prof.push(new THREE.Vector2(kendiRadius(y), y)); }
@@ -125,20 +125,22 @@ export const kendi = (wet = 1): KendiObj => {
     for (let i = 0; i < 40; i++) { const x = R() * 1024, y0 = 512 * (0.3 + 0.4 * R()), L = 60 + R() * 140; const gr = g.createLinearGradient(0, y0, 0, y0 + L);
       gr.addColorStop(0, "rgba(90,40,20,0)"); gr.addColorStop(0.3, "rgba(90,40,20,0.16)"); gr.addColorStop(1, "rgba(90,40,20,0.05)"); g.fillStyle = gr; g.fillRect(x - 3, y0, 6, L); } });
   tex.wrapS = THREE.RepeatWrapping; tex.flipY = true;
-  const clay = new THREE.MeshStandardMaterial({ map: tex, color: new THREE.Color(COL.terracotta), roughness: 0.85 });
+  const clay = new THREE.MeshStandardMaterial({ map: tex, color: new THREE.Color(COL.terracotta), roughness: 0.85, side: THREE.DoubleSide });   // double-sided: seen from above, the inside wall shows
   const outer = new THREE.Mesh(geo, clay);
-  const g = new THREE.Group() as KendiObj; g.add(outer);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(kendiRadius(0.02), 24), mt("#7a3a20")); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.02;
+  const g = new THREE.Group() as KendiObj; g.add(outer, floor);
   // rolled lip
   const lip = new THREE.Mesh(new THREE.TorusGeometry(kendiRadius(H) - 0.004, 0.022, 10, 48), mt("#b55a30", 0.3)); lip.rotation.x = Math.PI / 2; lip.position.y = H; g.add(lip);
   // sand ring between the two pots (seen from above), the inner pot rising out of it
   const sand = new THREE.Mesh(new THREE.RingGeometry(INNER.radius(INNER.height) + 0.025, kendiRadius(H) - 0.01, 40), mt(COL.sand)); sand.rotation.x = -Math.PI / 2; sand.position.y = H - 0.07; g.add(sand);
   const ip: THREE.Vector2[] = []; for (let i = 0; i <= 16; i++) { const y = (i / 16) * INNER.height; ip.push(new THREE.Vector2(Math.max(0.04, INNER.radius(y)), y)); }
-  const inner = new THREE.Mesh(new THREE.LatheGeometry(ip, 40), mt("#d8814c", 0.1, { side: THREE.DoubleSide })); inner.position.y = INNER.base; g.add(inner);
-  const ilip = new THREE.Mesh(new THREE.TorusGeometry(INNER.radius(INNER.height), 0.014, 8, 40), mt("#e08e58", 0.2)); ilip.rotation.x = Math.PI / 2; ilip.position.y = INNER.base + INNER.height; g.add(ilip);
+  const innerG = new THREE.Group(); g.add(innerG);
+  const inner = new THREE.Mesh(new THREE.LatheGeometry(ip, 40), mt("#d8814c", 0.1, { side: THREE.DoubleSide })); inner.position.y = INNER.base; innerG.add(inner);
+  const ilip = new THREE.Mesh(new THREE.TorusGeometry(INNER.radius(INNER.height), 0.014, 8, 40), mt("#e08e58", 0.2)); ilip.rotation.x = Math.PI / 2; ilip.position.y = INNER.base + INNER.height; innerG.add(ilip);
   // tomatoes inside the inner pot, peeking out
   const B = new Builder(), R = rnd(21), rIn = INNER.radius(INNER.height) * 0.7;
   for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28 + R(), d = rIn * (0.3 + 0.6 * R()); tomato(B, d * Math.cos(a), INNER.base + INNER.height - 0.1 + R() * 0.03, d * Math.sin(a), 0.05, R); }
-  g.add(B.done());
+  const veg = B.done(); innerG.add(veg);
   // water beads on the outer wall: tiny glossy spheres, more towards the belly
   const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.02, metalness: 0.0, transparent: true, opacity: 0.28, envMapIntensity: 2.5 }), 220);
   { const R2 = rnd(33), M = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(); let n = 0;
@@ -149,6 +151,11 @@ export const kendi = (wet = 1): KendiObj => {
   const damp = new THREE.Mesh(new THREE.CircleGeometry(kendiRadius(0) * 2.1, 32), new THREE.MeshBasicMaterial({ color: "#7a5434", transparent: true, opacity: 0.35, depthWrite: false })); damp.rotation.x = -Math.PI / 2; damp.position.y = 0.004; damp.scale.set(1.2, 1, 1); g.add(damp);
   g.setWet = (k: number) => { clay.color.set(COL.terracotta).lerp(new THREE.Color(COL.terraWet), k * 0.75); clay.roughness = 0.85 - 0.5 * k; drops.visible = k > 0.2; drops.count = Math.round(220 * k);
     (damp.material as THREE.MeshBasicMaterial).opacity = 0.35 * k; };
+  g.setBuild = (o) => {
+    if (o.inner !== undefined) { if (typeof o.inner === "number") { innerG.visible = o.inner > 0; innerG.position.set(0, (1 - o.inner) * 0.75, 0); } else { innerG.visible = true; innerG.position.copy(o.inner); } }
+    if (o.sand !== undefined) { sand.visible = o.sand > 0.01; sand.position.y = H - 0.07 - (1 - o.sand) * 0.45; const r0 = kendiRadius(sand.position.y); sand.scale.setScalar(Math.min(1.25, r0 / (kendiRadius(H) - 0.01))); }
+    if (o.veg !== undefined) veg.visible = o.veg; };
+  g.innerG = innerG;
   g.setWet(wet);
   g.position.set(KENDI.at[0], 0, KENDI.at[1]);
   shadowed(g); drops.castShadow = false; damp.castShadow = false; return g;

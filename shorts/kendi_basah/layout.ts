@@ -40,14 +40,14 @@ export const kendiRadius = (y: number, H = KENDI.height) => {
     if (u <= u1) { const t = (u - u0) / (u1 - u0), s = 0.5 - 0.5 * Math.cos(Math.PI * t); return H * (r0 + (r1 - r0) * s); } }
   return H * 0.3;
 };
-/** inner pot: sits on 8 cm of sand inside the outer one; its rim is 4 cm under the outer lip */
-export const INNER = { base: 0.08, height: KENDI.height - 0.12, radius: (y: number) => kendiRadius(y + 0.08) - 0.09 };
+/** inner pot (small enough to carry) */
+export const INNER = { base: 0.2, height: 0.62, radius: (y: number) => kendiRadius(y + 0.2) - 0.1 };   // a small pot on 20 cm of sand; rim 10 cm under the outer lip
 
 // ---------- the ice chest (stall B): a wooden box on the ground beside the table ----------
 export const CHEST = { at: [-0.25, 2.05] as [number, number], w: 1.05, d: 0.62, h: 0.58, lid: 1.15 /* rad open */ };
 
 // ---------- the cast (marks on the ground, m) ----------
-export const HERO_AT: [number, number] = [0.9, -1.9];
+export const HERO_AT: [number, number] = [0.86, -1.87];
 export const MERCHANT_AT: [number, number] = [0.68, 1.8];
 export const TRADER1_AT: [number, number] = [-4.1, -2.0];
 export const TRADER2_AT: [number, number] = [-2.6, 2.05];

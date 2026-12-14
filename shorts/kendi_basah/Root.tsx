@@ -4,7 +4,7 @@ import { Composition } from "remotion";
 import { KendiSetStill } from "./KendiSet";
 import { FPS, WIDTH, HEIGHT, SET_VIEWS } from "./layout";
 import { KendiBasah } from "./KendiBasah";
-import { BLOCK1_END } from "./shots";
+import { BLOCK1_END, BLOCK2 } from "./shots";
 
 export const Root: React.FC = () => (
   <>
@@ -13,5 +13,6 @@ export const Root: React.FC = () => (
     {/* block 1 = panels 1-4 (f0-580), with captions and voice; and the same without captions for checkers/flaw_scan.py */}
     <Composition id="KendiBlock1" component={KendiBasah} durationInFrames={BLOCK1_END + 1} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ captions: true, from: 0 }} />
     <Composition id="KendiBlock1Clean" component={KendiBasah} durationInFrames={BLOCK1_END + 1} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ captions: false, from: 0 }} />
+    <Composition id="KendiBlock2" component={KendiBasah} durationInFrames={BLOCK2[1] - BLOCK2[0] + 1} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ captions: true, from: BLOCK2[0] }} />
   </>
 );

@@ -83,8 +83,8 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
       INK.color.set("#3a1c10").lerp(new THREE.Color("#070b1e"), kN);
       return { ...e, night: kN };
     },
-    siteLight: (group: THREE.Object3D, e: { character: { color: string; ambient: string }; night: number }) => {
-      applySiteLight(group, { color: e.character.color, ambient: e.character.ambient, lamps: [] });
+    siteLight: (group: THREE.Object3D, e: { character: { color: string; ambient: string }; night: number }, lamps: { pos: [number, number, number]; color: string; strength: number; reach: number }[] = []) => {
+      applySiteLight(group, { color: e.character.color, ambient: e.character.ambient, lamps });
     },
   };
 };
