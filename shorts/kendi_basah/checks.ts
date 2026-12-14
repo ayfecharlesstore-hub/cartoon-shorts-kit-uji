@@ -24,7 +24,9 @@ const cast = [["hero", heroPose, HERO], ["merchant", merchantPose, MERCHANT], ["
 const con = checkContacts({ frames: FR,
   touches: [],
   // the foot that carries the weight (the free one rests on its toe and is not planted)
-  feet: cast.map(([n, p]) => { const right = !p(0).footR.toe; return { name: `${n} ${right ? "right" : "left"} foot (weight)`, foot: (F: number) => m(right ? p(F).footR.p : p(F).footL.p), ground: ANKLE }; }),
+  // each view is its own shot (the body turns to that view's camera), so the feet are checked per view
+  feet: cast.flatMap(([n, p]) => SET_VIEWS.map((_, v) => { const right = !p(v).footR.toe;
+    return { name: `${n} ${right ? "right" : "left"} foot (weight), view ${v}`, from: v, to: v, foot: (F: number) => m(right ? p(F).footR.p : p(F).footL.p), ground: ANKLE }; })),
   clear: [
     { name: "hero ↔ kendi", air: (F) => air(body(heroPose(F), HERO.style.width), kendiBody) },
     { name: "hero ↔ table A", air: (F) => air(body(heroPose(F), HERO.style.width), table(STALL_A)) },

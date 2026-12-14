@@ -140,9 +140,9 @@ export const kendi = (wet = 1): KendiObj => {
   for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28 + R(), d = rIn * (0.3 + 0.6 * R()); tomato(B, d * Math.cos(a), INNER.base + INNER.height - 0.1 + R() * 0.03, d * Math.sin(a), 0.05, R); }
   g.add(B.done());
   // water beads on the outer wall: tiny glossy spheres, more towards the belly
-  const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: "#f2e6dc", roughness: 0.08, metalness: 0, transparent: true, opacity: 0.85 }), 220);
+  const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: "#d8efff", roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.55, envMapIntensity: 2 }), 220);
   { const R2 = rnd(33), M = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(); let n = 0;
-    while (n < 220) { const y = H * (0.12 + 0.72 * R2()), a = R2() * 6.28, r = kendiRadius(y) + 0.003, sz = 0.006 + 0.008 * R2();
+    while (n < 220) { const y = H * (0.12 + 0.72 * R2()), a = R2() * 6.28, r = kendiRadius(y) + 0.003, sz = 0.0035 + 0.0045 * R2();
       M.compose(new THREE.Vector3(r * Math.sin(a), y, r * Math.cos(a)), q, s.set(sz, sz * 1.25, sz)); drops.setMatrixAt(n++, M); } }
   drops.castShadow = false; drops.userData.noInk = true; g.add(drops);
   // a damp dark patch on the ground around the foot

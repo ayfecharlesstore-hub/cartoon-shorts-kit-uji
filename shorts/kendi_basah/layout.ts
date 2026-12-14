@@ -56,10 +56,10 @@ export const TRADER2_AT: [number, number] = [-2.6, 2.05];
 export type Shot = { pos: [number, number, number]; target: [number, number, number]; fov: number; roll: number };
 export const SET_VIEWS: Shot[] = [
   // 0: the lane, wide, low: both stalls, the kendi left, the ice chest right, the gate far away
-  { pos: [6.3, 1.15, -0.55], target: [-1.0, 1.05, 0.15], fov: 87.7, roll: 0 },
+  { pos: [4.6, 1.05, -0.35], target: [-1.5, 1.1, 0.1], fov: 87.7, roll: 0 },
   // 1: stall A + the kendi, medium (the hook frame)
   { pos: [1.9, 1.05, -0.55], target: [1.0, 0.75, -2.3], fov: 87.7, roll: 0 },
   // 2: stall B + the ice chest, slightly low (the chest looks grand)
-  { pos: [0.2, 0.75, 0.25], target: [0.3, 0.75, 2.3], fov: 87.7, roll: 0 },
+  { pos: [-1.75, 0.8, 0.35], target: [0.2, 0.75, 2.0], fov: 87.7, roll: 0 },
 ];
 export const viewCam = (F: number): Shot => SET_VIEWS[Math.min(SET_VIEWS.length - 1, Math.max(0, Math.round(F)))];

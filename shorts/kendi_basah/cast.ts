@@ -22,14 +22,14 @@ export const MERCHANT: CastMember = {
   style: { ...BASE, width: 1.3,
     clothes: [{ t: "plain", color: "#E9B83A" }, { t: "open", s0: 0.4, s1: 1.28, a0: 0.12, a1: 0.26, inner: "#F6F1E6" }, { t: "buttons", ang: 0.0, s0: 0.6, s1: 1.0, n: 3, r: 0.03, color: "#2A2A2A" },
       { t: "band", s0: 0.3, s1: 0.4, color: "#1E1A1C" }],
-    hat: null, hair: { color: "#151216", theta: 0.62, vol: 1.1 }, mark: { t: "mustache" } },
+    hat: null, hair: { color: "#151216", theta: 0.42 }, mark: { t: "mustache" } },
   face: { eyes: "moon", lid: 0.45, mouth: "smirk", mouthTilt: -0.1, brows: { ang: -0.12, height: 0.02 }, eyesY: 0.035 },
 };
 
 /** background trader 1 (woman): red headscarf, orange blouse */
 export const TRADER1: CastMember = {
   id: "trader1",
-  style: { ...BASE, width: 1.05, clothes: [{ t: "plain", color: "#E8762E" }, { t: "band", s0: 0.0, s1: 0.3, color: "#5A3FA0" }], hat: null, hair: { color: "#C8322E", theta: 1.25, vol: 1.2 } },
+  style: { ...BASE, width: 1.05, clothes: [{ t: "plain", color: "#E8762E" }, { t: "band", s0: 0.0, s1: 0.3, color: "#5A3FA0" }], hat: null, hair: { color: "#C8322E", theta: 0.95 } },
   face: { eyes: "arc", mouth: "smile", eyesY: 0.02 },
 };
 

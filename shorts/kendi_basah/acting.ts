@@ -19,8 +19,8 @@ export function stance(o: Stance): Pose3 {
   return { hips: c, turn: g, lean: o.lean, head: o.head, footR: w > 0 ? support : free, footL: w > 0 ? free : support, kneePoleR: w > 0 ? kneeA : kneeB, kneePoleL: w > 0 ? kneeB : kneeA,
     handR: local(c, g, ...o.handR), handL: local(c, g, ...o.handL), elbowPoleR: dl(g, 1, -0.2, -0.3), elbowPoleL: dl(g, -1, -0.2, -0.3), face: o.face };
 }
-/** body turned towards the wide view's camera (fixed for every view, so nobody moves between views), plus an offset so it reads three-quarter */
-const facing = (at: [number, number], _F: number, off: number) => { const c = viewCam(0).pos; return towards(D2(at), [m2D(c[0]), m2D(c[2])]) + off; };
+/** body turned towards the camera of view F (each view is its own shot), plus an offset so it reads three-quarter */
+const facing = (at: [number, number], F: number, off: number) => { const c = viewCam(F).pos; return towards(D2(at), [m2D(c[0]), m2D(c[2])]) + off; };
 
 export const heroPose = (F: number): Pose3 => stance({ at: D2(HERO_AT), turn: facing(HERO_AT, F, 0.35), weight: 1, open: 0.05,
   handR: [0.5, 0.42, 0.2], handL: [-0.5, 0.36, 0.12], head: { turn: -0.15, tilt: 0.04 }, face: { ...HERO.face, blink: blinkAt(F, []) } });
