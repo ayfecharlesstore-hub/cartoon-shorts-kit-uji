@@ -1,0 +1,82 @@
+// Kendi Basah · THE WORLD: lights + the market set + ink. Metres, ground y = 0.
+//   const W = mountWorld(scene, gl);  await W.load();   every frame:  const e = W.update(F, cam, { a: "afternoon" });  W.siteLight(W.chars, e);
+// W.chars is a group at the ground, scaled to D_SCALE: the characters (in D) go there.
+import * as THREE from "three";
+import { staticFile } from "remotion";
+import { inkOutline, INK } from "../../kit/ink";
+import { texBase, texturesReady } from "../../kit/materials";
+import { Builder } from "../../kit/builder";
+import { applySiteLight } from "../../kit/character/paint";
+import { mountLights, skyUrls, type Hour, type Lights } from "./lights";
+import { ground, stall, kendi, gayung, iceChest, basket, house, tree, gate, chicken, hills, mt, COL, type Stall } from "./market";
+import { STALL_A, STALL_B, STALLS_BG, GATE, KENDI, D_SCALE } from "./layout";
+
+export type HourMix = { a: Hour; b?: Hour; k?: number };
+export type World = ReturnType<typeof mountWorld>;
+
+export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
+  texBase(staticFile("tex/"));
+  gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.0; gl.localClippingEnabled = true;
+  const root = new THREE.Group(), L: Lights = mountLights(scene, gl);
+  root.add(ground(), hills());
+
+  // ---- stall A (hero): vegetables laid out on the table, tomatoes in baskets ----
+  const A = stall(STALL_A, 3, (B) => {
+    basket(B, -0.6, STALL_A.tableH + 0.025, -0.35, 0.2, 0.14, "tomato", 4);
+    basket(B, 0.0, STALL_A.tableH + 0.025, -0.42, 0.2, 0.14, "eggplant", 5);
+    basket(B, 0.55, STALL_A.tableH + 0.025, -0.32, 0.16, 0.12, "chili", 6);
+  });
+  // ---- stall B (rich merchant): bigger, painted, piled high ----
+  const Bst = stall(STALL_B, 8, (B) => {
+    for (let i = 0; i < 4; i++) basket(B, -0.95 + i * 0.62, STALL_B.tableH + 0.025, -0.4, 0.22, 0.15, (["eggplant", "tomato", "eggplant", "chili"] as const)[i], 20 + i);
+    B.box(0.5, 0.36, 0.36, mt("#e8c24a", 0.4), 1.0, STALL_B.tableH + 0.2, -0.75, 0.02);   // a gold-painted money box
+  });
+  const bg: Stall[] = STALLS_BG.map((s, i) => stall(s, 40 + i, (B) => {
+    for (let k = 0; k < 3; k++) basket(B, -0.6 + k * 0.6, s.tableH + 0.025, -0.4, 0.19, 0.13, (["tomato", "eggplant", "chili"] as const)[(k + i) % 3], 60 + i * 5 + k); }));
+  root.add(A, Bst, ...bg);
+
+  // ---- hero object + the rival's: the wet kendi (with a gayung on its lip) and the ice chest ----
+  const K = kendi(1); root.add(K);
+  const gy = gayung(); gy.position.set(KENDI.at[0] - 0.05, KENDI.height + 0.03, KENDI.at[1] + 0.12); gy.rotation.set(0.15, 2.4, 0.1); root.add(gy);
+  const chest = iceChest(); root.add(chest);
+
+  // ---- dressing: clay jars and crates by the stalls, water bucket ----
+  { const D = new Builder();
+    for (const [x, z, s] of [[-1.35, -2.5, 0.5], [-1.15, -2.25, 0.36], [2.0, -3.3, 0.42]] as const) {
+      D.put(new THREE.SphereGeometry(0.5, 18, 12), mt("#c8774a", 0.15), [x, s * 0.45, z], [0, 0, 0], [s * 0.8, s * 0.9, s * 0.8]);
+      D.cyl(s * 0.22, s * 0.16, mt("#b5643a", 0.15), x, s * 0.92, z); }
+    D.cyl(0.17, 0.3, mt("#5f7f9a", 0.5), 2.15, 0.15, -2.0, [0, 0, 0], 18, 0.2);   // the hero's water bucket
+    D.box(0.6, 0.4, 0.45, mt("#a77846"), 3.3, 0.2, 2.2, 0.02); D.box(0.5, 0.35, 0.4, mt("#b8885a"), 3.25, 0.58, 2.2, 0.02);
+    root.add(D.done()); }
+
+  // ---- background: houses behind both rows of stalls, trees, the gate ----
+  { const H = new Builder();
+    for (let i = 0; i < 7; i++) { const x = -15 + i * 5.2; house(H, x, -7.2, 4.4, 3.2, 3.0 + (i % 3) * 0.5, 100 + i, 1); house(H, x + 2.4, 7.4, 4.2, 3.2, 3.2 + ((i + 1) % 3) * 0.45, 200 + i, -1); }
+    for (const [x, z, s] of [[-6, -10.5, 1.3], [3.5, -11, 1.5], [12, -10, 1.2], [-11, 10.8, 1.4], [6.5, 11, 1.6], [-19, 2, 1.4]] as const) tree(H, x, z, s, Math.round(x * 7 + z * 3 + 99));
+    root.add(H.done()); }
+  root.add(gate(GATE.x, GATE.sign));
+  const hens = [chicken("#f4efe6", 1), chicken("#c8763a", 2)]; hens[0].position.set(2.5, 0, -1.2); hens[0].rotation.y = 2.4; hens[1].position.set(-2.2, 0, 0.7); hens[1].rotation.y = -0.6; root.add(...hens);
+
+  root.traverse((o) => { if ((o as THREE.Mesh).isMesh && !o.userData.isInk) (o as THREE.Mesh).receiveShadow = true; });
+  // thin world ink, thinner far away (references/look_and_light.md §5)
+  inkOutline(root, { width: 0.012, min: 1.4, max: 2.4 });
+  scene.add(root);
+  const chars = new THREE.Group(); chars.scale.setScalar(D_SCALE); root.add(chars);
+  const awnings = [A.awning, Bst.awning, ...bg.map((s) => s.awning)];
+  const nightOf = (h: HourMix) => (h.a === "night" ? 1 - (h.k ?? 0) : 0) + (h.b === "night" ? (h.k ?? 0) : 0);
+
+  return { root, L, chars, kendi: K, chest, gayung: gy, hens, awnings,
+    load: async () => { await L.load(skyUrls(staticFile)); await texturesReady(); },
+    update: (F: number, cam: THREE.PerspectiveCamera, h: HourMix) => {
+      const t = 3 + F / 30, e = L.blend(h.a, h.b ?? h.a, h.k ?? 0), kN = nightOf(h);
+      L.light.fit(cam, 18, 10); scene.userData.camera = cam;
+      awnings.forEach((a) => a.update(t, e.sun, e.sunCol, cam, 0.45));
+      INK.color.set("#3a1c10").lerp(new THREE.Color("#070b1e"), kN);
+      return { ...e, night: kN };
+    },
+    siteLight: (group: THREE.Object3D, e: { character: { color: string; ambient: string }; night: number }) => {
+      applySiteLight(group, { color: e.character.color, ambient: e.character.ambient, lamps: [] });
+    },
+  };
+};
+export { COL };
