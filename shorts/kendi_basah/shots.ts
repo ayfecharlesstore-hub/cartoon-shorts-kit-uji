@@ -56,7 +56,8 @@ export const SHOTS: ShotDef[] = [
   { id: "8a night pot", panel: 8, f0: 854, f1: 916, hour: "night",
     cam: drift(S([H[0] + 1.35, 1.15, H[1] + 1.7], [H[0] + 0.25, 0.95, H[1] - 0.25]), S([H[0] + 1.15, 1.12, H[1] + 1.45], [H[0] + 0.3, 0.95, H[1] - 0.3])) },
   { id: "8b pot in (top)", panel: 8, f0: 917, f1: 990, hour: "night",
-    cam: drift(S([K[0] + 0.1, 1.95, K[1] + 0.32], [K[0], 0.6, K[1] - 0.02], 100), S([K[0] + 0.08, 1.8, K[1] + 0.28], [K[0], 0.6, K[1] - 0.02], 100)) },
+    // from the far side of the kendi (away from the hero, so his caping does not fill the frame), looking down into the mouth
+    cam: drift(S([K[0] + 0.42, 1.85, K[1] - 0.3], [K[0] - 0.02, 0.6, K[1] + 0.02], 100), S([K[0] + 0.36, 1.75, K[1] - 0.26], [K[0] - 0.02, 0.6, K[1] + 0.02], 100)) },
   // the sand from the far side, low over the lip: the stream falls into the ring, the hero's face lit by the lamp behind
   { id: "8c sand", panel: 8, f0: 991, f1: 1041, hour: "night",
     cam: drift(S([K[0] + 0.35, 1.25, K[1] - 0.75], [K[0] - 0.1, 0.9, K[1] + 0.15], 100), S([K[0] + 0.3, 1.22, K[1] - 0.65], [K[0] - 0.1, 0.9, K[1] + 0.15], 100)) },

@@ -136,7 +136,7 @@ export function merchantPose(F: number): Pose3 {
     face = { ...laughFace, mouthOpen: 0.7 + 0.25 * Math.abs(shake), blink: 0 };
     handR = [0.28, 0.42, 0.45]; handL = [-0.28, 0.42, 0.45];                    // hands on the belly
     if (F >= POINT_F) {                                                          // points at the kendi, saying the line
-      handRAt = pointAt(MERCHANT_AT, 0.55, 1.2); const t = talk(F, LINE);
+      handRAt = pointAt(MERCHANT_AT, 0.55, 1.02); const t = talk(F, LINE);
       if (t.talking) face = { ...face, eyes: "moon", lid: 0.3, mouth: "talk", talk: t.mouth };
     }
   }
