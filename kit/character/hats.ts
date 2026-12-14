@@ -6,7 +6,9 @@ import type { V3 } from "./skeleton";
 
 export type Hat =
   | { t: "straw"; color: string; band: string }
-  | { t: "tricorn"; color: string; trim: string };
+  | { t: "tricorn"; color: string; trim: string }
+  | { t: "caping"; color: string; band: string }   // conical farmer's hat (Southeast Asia): wide shallow cone with woven rings
+  | { t: "peci"; color: string };                 // short black cap with straight sides
 /** Hair: a cap that reaches `theta` at the front (rad from the crown) with a spiky fringe and covers down to the nape at the back; `tufts` = spikes with volume; `fall` = long lock that drops over one eye. */
 export interface Hair { color: string; theta: number; amp?: number; spikes?: number; tufts?: number; vol?: number; fall?: { phi: number; width: number; length: number } }
 
@@ -35,6 +37,8 @@ const painted = (color: string, light: V3, shade: [number, number, number] = [0.
 
 const STRAW: P2[] = [[0, 0.4], [0.14, 0.395], [0.27, 0.365], [0.36, 0.3], [0.415, 0.2], [0.43, 0.08], [0.44, 0.045], [0.52, 0.03], [0.66, 0.022], [0.78, 0.034], [0.83, 0.03], [0.8, 0.005], [0.66, -0.008], [0.44, 0.0], [0, 0.0]];
 const TRI: P2[] = [[0, 0.25], [0.2, 0.24], [0.33, 0.19], [0.4, 0.08], [0.42, 0.01], [0.5, 0.0], [0.65, 0.0], [0.8, 0.0], [0.85, -0.012], [0.8, -0.028], [0.6, -0.03], [0.42, -0.03], [0, -0.03]];
+const CAPING: P2[] = [[0, 0.46], [0.06, 0.44], [0.3, 0.29], [0.6, 0.12], [0.86, 0.0], [0.88, -0.018], [0.84, -0.03], [0.6, -0.02], [0.44, -0.01], [0, -0.01]];
+const PECI: P2[] = [[0, 0.215], [0.3, 0.215], [0.4, 0.205], [0.432, 0.18], [0.45, 0.0], [0.44, -0.02], [0, -0.02]];
 /** Tricorn: the brim turns up on three sides (front and ±120°) and leaves three points. */
 const modTri: Mod = (r, y, phi) => { const b = Math.min(1, Math.max(0, (r - 0.42) / 0.43)), l = 0.5 + 0.5 * Math.cos(3 * phi); return [r <= 0.42 ? r : 0.42 + (r - 0.42) * (1 - 0.42 * l), y + 0.34 * Math.pow(b, 1.3) * l]; };
 
@@ -46,6 +50,16 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.428, 0.445, 0.11, 48, 1, true), painted(o.band, light)); band.position.y = 0.13; g.add(band);
     for (const [yy, rr] of [[0.185, 0.426], [0.075, 0.448]]) { const a = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.012, 6, 56).rotateX(Math.PI / 2), ink); a.position.y = yy; g.add(a); }
     g.position.y = 0.235; g.rotation.x = -0.13;
+  } else if (o.t === "caping") {
+    g.add(new THREE.Mesh(lathe(CAPING, 64), painted(o.color, light, [0.8, 0.62, 0.5])), new THREE.Mesh(lathe(inflate(CAPING, 0.04), 64), inner));
+    // woven rings down the cone and a small knob on top
+    for (const u of [0.25, 0.45, 0.65, 0.82]) { const r = 0.06 + (0.86 - 0.06) * u, yy = 0.44 * (1 - u) - 0.004; const a = new THREE.Mesh(new THREE.TorusGeometry(r, 0.011, 6, 64).rotateX(Math.PI / 2), painted(o.band, light)); a.position.y = yy + 0.012; g.add(a); }
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), painted(o.band, light)); knob.position.y = 0.46; g.add(knob);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.875, 0.014, 6, 72).rotateX(Math.PI / 2), ink); rim.position.y = -0.012; g.add(rim);
+    g.position.y = 0.27; g.rotation.x = -0.12;
+  } else if (o.t === "peci") {
+    g.add(new THREE.Mesh(lathe(PECI, 56, (r, y, phi) => [r * (1 + 0.07 * Math.cos(2 * phi)), y]), painted(o.color, light, [0.7, 0.7, 0.8])), new THREE.Mesh(lathe(inflate(PECI, 0.035), 56, (r, y, phi) => [r * (1 + 0.07 * Math.cos(2 * phi)), y]), inner));
+    g.position.y = 0.2; g.rotation.x = -0.1;
   } else {
     g.add(new THREE.Mesh(lathe(TRI, 72, modTri), painted(o.color, light, [0.66, 0.6, 0.78])), new THREE.Mesh(lathe(inflate(TRI, 0.04), 72, modTri), inner));
     const pts: THREE.Vector3[] = [];

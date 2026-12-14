@@ -7,22 +7,22 @@ const BASE = { stripeA: "#E54826", stripeB: "#F9F0E7", bandana: "#E13525", dots:
 
 export interface CastMember { id: string; style: Style3; face: Face }
 
-/** DIA / Si Kendi Bocor: young farmer (caping pending: the kit has no conical hat yet), moss-green shirt, red-brown sarong band */
+/** DIA / Si Kendi Bocor: young farmer, caping (conical hat added to the kit), moss-green shirt, red-brown sarong band */
 export const HERO: CastMember = {
   id: "hero",
   style: { ...BASE, width: 1.0,
     clothes: [{ t: "plain", color: "#3F8A4A" }, { t: "buttons", ang: 0, s0: 0.62, s1: 0.98, n: 3, r: 0.035, color: "#F3E7C8" }, { t: "band", s0: 0.0, s1: 0.36, color: "#B5462E" }, { t: "band", s0: 0.17, s1: 0.2, color: "#E8B04A" }],
-    hat: null, hair: { color: "#2B1E1A", theta: 0.55, spikes: 7, amp: 0.08 } },
+    hat: { t: "caping", color: "#E2C27A", band: "#A9824A" }, hair: { color: "#2B1E1A", theta: 0.7 } },
   face: { eyes: "O", mouth: "smile", eyesY: 0.02 },
 };
 
-/** the RICH MERCHANT: wide body, white shirt under an open gold vest, black belt, slick black hair, big mustache */
+/** the RICH MERCHANT: wide body, black peci, white shirt under an open gold vest, black belt, big mustache */
 export const MERCHANT: CastMember = {
   id: "merchant",
   style: { ...BASE, width: 1.3,
     clothes: [{ t: "plain", color: "#E9B83A" }, { t: "open", s0: 0.4, s1: 1.28, a0: 0.12, a1: 0.26, inner: "#F6F1E6" }, { t: "buttons", ang: 0.0, s0: 0.6, s1: 1.0, n: 3, r: 0.03, color: "#2A2A2A" },
       { t: "band", s0: 0.3, s1: 0.4, color: "#1E1A1C" }],
-    hat: null, hair: { color: "#151216", theta: 0.42 }, mark: { t: "mustache" } },
+    hat: { t: "peci", color: "#1C1A20" }, hair: { color: "#151216", theta: 0.75 }, mark: { t: "mustache" } },
   face: { eyes: "moon", lid: 0.45, mouth: "smirk", mouthTilt: -0.1, brows: { ang: -0.12, height: 0.02 }, eyesY: 0.035 },
 };
 
