@@ -94,14 +94,15 @@ export const greenHills = () => { const g = new THREE.Group(), R = rnd(77);
   const v = new THREE.Mesh(new THREE.ConeGeometry(300, 170, 28, 1, true), mt("#5f7a6a")); v.position.set(-640, 70, 160); g.add(v);
   g.userData.noInk = true; return g; };
 /** tampah: a round flat woven tray on the table, with a pile of produce */
-export const tampah = (B: Builder, x: number, y: number, z: number, r: number, fill: "tomato" | "eggplant" | "chili" | "greens", seed: number) => {
+export const tampah = (B: Builder, x: number, y: number, z: number, r: number, fill: "tomato" | "eggplant" | "chili" | "greens" | "wilted", seed: number) => {
   const R = rnd(seed), weave = paintedWood({ base: "#d4a85e", metres: 0.3, width: 0.02, grain: 0.2, variation: 0.12 });
   B.put(new THREE.CylinderGeometry(r, r * 0.96, 0.03, 28), weave, [x, y + 0.015, z]); B.put(new THREE.TorusGeometry(r, 0.014, 6, 32), mt("#9a6f34"), [x, y + 0.03, z], [Math.PI / 2, 0, 0]);
-  const n = fill === "greens" ? 7 : 12;
+  const n = fill === "greens" || fill === "wilted" ? 7 : 12;
   for (let i = 0; i < n; i++) { const a = R() * 6.28, dd = r * 0.7 * Math.sqrt(R()), px = x + dd * Math.cos(a), pz = z + dd * Math.sin(a), py = y + 0.03 + (1 - dd / r) * 0.04;
     if (fill === "tomato") B.ball(0.04, mt(vary("#e33b2a", R, 0.05), 0.45), px, py + 0.035, pz, [1, 0.85, 1]);
     else if (fill === "eggplant") B.ball(0.05, mt(vary("#6b2f8f", R, 0.04), 0.55), px, py + 0.045, pz, [2.2, 0.9, 0.9]);
     else if (fill === "chili") B.put(new THREE.CapsuleGeometry(0.012, 0.07, 3, 6), mt(R() < 0.5 ? "#d92a1e" : "#3f9a3a", 0.5), [px, py + 0.015, pz], [Math.PI / 2, R() * 3, 0]);
+    else if (fill === "wilted") B.ball(0.08, mt(vary("#9a9a46", R, 0.1)), px, py + 0.02, pz, [1.5, 0.25, 1.1]);   // limp, flattened, yellowed
     else B.ball(0.07, mt(vary("#4f9a3a", R, 0.08)), px, py + 0.05, pz, [1.2, 0.6, 1]); }
 };
 /** a bunch of bananas hanging from a string (origin = the hook) */

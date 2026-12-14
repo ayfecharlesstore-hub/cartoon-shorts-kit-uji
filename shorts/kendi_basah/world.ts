@@ -33,7 +33,8 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
     B.box(0.5, 0.36, 0.36, mt("#e8c24a", 0.4), 1.0, STALL_B.tableH + 0.2, -0.75, 0.02);   // a gold-painted money box
   });
   const bg: Stall[] = STALLS_BG.map((s, i) => stall(s, 40 + i, (B) => {
-    for (let k = 0; k < 3; k++) tampah(B, -0.65 + k * 0.65, s.tableH + 0.025, -0.4, 0.28, (["tomato", "eggplant", "chili", "greens"] as const)[(k + i) % 4], 60 + i * 5 + k);
+    // the first background stall holds the WILTED greens of panel 2 (macro + falling leaf at x +0.65)
+    for (let k = 0; k < 3; k++) tampah(B, -0.65 + k * 0.65, s.tableH + 0.025, -0.4, 0.28, i === 0 && k === 2 ? "wilted" : (["tomato", "eggplant", "chili", "greens"] as const)[(k + i) % 4], 60 + i * 5 + k);
     if (i % 2 === 0) bananaBunch(B, 0.7, s.postH - 0.3, 0.25, 90 + i); }));
   root.add(A, Bst, ...bg);
 
