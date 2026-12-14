@@ -1,0 +1,76 @@
+// Kendi Basah · MOVING PROPS (three.js): everything that moves besides the characters, each a pure function of the frame.
+//   const A = mountAnim(W);  every frame (after the characters' poses are known):  A.update(F, cam)
+// The numbers (where the hand is, when the lid opens, when the eggplant falls) come from acting.ts, the same functions the poses use.
+import * as THREE from "three";
+import { mt, COL } from "./market";
+import { haloTex } from "./lights";
+import { gayungAt, fanAt, eggplantAt, lidAngle, LID_OPEN, EGG_DROP } from "./acting";
+import { KENDI, kendiRadius, CHEST, STALLS_BG } from "./layout";
+import type { World } from "./world";
+
+const ease = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
+const hash = (i: number) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+
+export const mountAnim = (W: World) => {
+  const root = W.root;
+  // ---- water from the gayung into the kendi: a thin tapered stream + falling beads + a ring of splash on the sand ----
+  const waterM = new THREE.MeshStandardMaterial({ color: "#9fdcff", roughness: 0.05, transparent: true, opacity: 0.75, emissive: new THREE.Color("#5fb8ff"), emissiveIntensity: 0.25 });
+  const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.022, 1, 10, 1, true), waterM); stream.userData.noInk = true; root.add(stream);
+  const beads = Array.from({ length: 8 }, () => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), waterM); root.add(b); return b; });
+  const splash = new THREE.Mesh(new THREE.RingGeometry(0.03, 0.06, 20), new THREE.MeshBasicMaterial({ color: "#dff4ff", transparent: true, opacity: 0.8, depthWrite: false })); splash.rotation.x = -Math.PI / 2; root.add(splash);
+  // ---- one big drop that slides down the kendi's wall towards the camera and falls (macro shot) ----
+  const drop = new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 8), new THREE.MeshStandardMaterial({ color: "#d8efff", roughness: 0.02, metalness: 0.1, transparent: true, opacity: 0.85 })); root.add(drop);
+  // ---- the fan (kipas bambu) in trader 1's hand ----
+  const fan = new THREE.Group(); { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.24), mt("#d4a85e", 0, { side: THREE.DoubleSide })); f.position.y = 0.16; fan.add(f);
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.18, 6), mt(COL.bamboo)); h.position.y = -0.02; fan.add(h); fan.traverse((o) => { o.castShadow = true; }); } root.add(fan);
+  // ---- the limp eggplant (two bulbs that bend at the middle) ----
+  const egg = new THREE.Group(), eggM = mt("#7a4a8a", 0.5), lo = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10), eggM), hi = new THREE.Group(), hiB = new THREE.Mesh(new THREE.SphereGeometry(0.036, 14, 10), eggM), cap = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.04, 8), mt("#3c7a2e"));
+  lo.scale.set(1, 1.35, 1); hiB.scale.set(1, 1.3, 1); hiB.position.y = 0.05; cap.position.y = 0.1; cap.rotation.x = Math.PI; hi.add(hiB, cap); hi.position.y = 0.04; egg.add(lo, hi); egg.traverse((o) => { o.castShadow = true; }); root.add(egg);
+  // ---- a wilted leaf that drops off the greens tray of the first background stall on "layu" ----
+  const st = STALLS_BG[0], leaf = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), mt("#8a9a3a", 0.05, { side: THREE.DoubleSide })); leaf.scale.set(0.07, 0.006, 0.03); leaf.castShadow = true; root.add(leaf);
+  const leafFrom: [number, number, number] = [st.at[0] + 0.65, st.tableH + 0.09, st.at[1] - 0.4];
+  // ---- cold mist out of the ice chest: soft sprites drifting up and fading ----
+  const mistM = (o: number) => new THREE.SpriteMaterial({ map: haloTex(), color: "#ffffff", transparent: true, opacity: o, depthWrite: false });
+  const mist = Array.from({ length: 14 }, (_, i) => { const s = new THREE.Sprite(mistM(0)); s.userData.i = i; root.add(s); return s; });
+  // ---- flies over the wilted tray (tiny dark dots on loops) ----
+  const flies = Array.from({ length: 3 }, () => { const f = new THREE.Mesh(new THREE.SphereGeometry(0.008, 6, 4), mt("#1a1210")); root.add(f); return f; });
+
+  const v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  return {
+    update: (F: number, cam: THREE.Camera, hands: { hero?: THREE.Vector3; trader1?: THREE.Vector3 }) => {
+      const t = F / 30;
+      // gayung: in the hero's hand (the hand ball's world position), bowl towards the kendi, tilted by the pour
+      const g = gayungAt(F), gy = W.gayung, hp = hands.hero ?? new THREE.Vector3(...g.hand);
+      // local +x (the handle) points back at the hero: rotation.y = atan2(tk.z, −tk.x); +z tilt lowers the bowl's lip (−x) to pour
+      const dir = Math.atan2(g.toKendi[1], -g.toKendi[0]);
+      gy.position.copy(hp).add(new THREE.Vector3(g.toKendi[0] * 0.2, -0.02, g.toKendi[1] * 0.2)); gy.rotation.set(0, dir, 0); gy.rotateZ(1.1 * g.pour);
+      // stream from the lip of the bowl to the sand in the kendi's mouth
+      const lip = gy.localToWorld(v.set(-0.07, 0.0, 0)).clone(), bottom = new THREE.Vector3(lip.x, KENDI.height - 0.07, lip.z), L = Math.max(0.01, lip.y - bottom.y), on = g.pour > 0.35;
+      stream.visible = on; stream.position.copy(lip).add(bottom).multiplyScalar(0.5); stream.scale.set(0.6 + 0.6 * g.pour, L, 0.6 + 0.6 * g.pour);
+      beads.forEach((b, i) => { const k = ((t * 2.4 + i / beads.length) % 1); b.visible = on; b.position.set(lip.x + 0.01 * Math.sin(i * 3 + t * 9), lip.y - k * L, lip.z + 0.01 * Math.cos(i * 2 + t * 7)); });
+      splash.visible = on; splash.position.set(bottom.x, bottom.y + 0.004, bottom.z); const sp = 1 + 0.4 * Math.sin(t * 20); splash.scale.set(sp, sp, sp);
+      // the big drop: slides from the belly down the wall on the camera side, falls, repeats every 40 f
+      const k = KENDI.at, ca = Math.atan2(cam.position.x - k[0], cam.position.z - k[1]) + 0.25, cyc = (F % 40) / 40, y = cyc < 0.75 ? KENDI.height * (0.62 - 0.5 * ease(cyc / 0.75)) : Math.max(0.0, KENDI.height * 0.12 - 2.5 * (cyc - 0.75));
+      const r = kendiRadius(Math.min(KENDI.height, Math.max(0, y))) + 0.008 + (cyc >= 0.75 ? 0.03 * (cyc - 0.75) * 4 : 0);
+      drop.position.set(k[0] + r * Math.sin(ca), y + 0.01, k[1] + r * Math.cos(ca)); drop.scale.set(1, cyc < 0.75 ? 1.3 : 1.6, 1); drop.visible = y > 0.012;
+      // fan in trader 1's hand, waving
+      const f = fanAt(F); fan.visible = f.on; if (hands.trader1) fan.position.copy(hands.trader1); fan.rotation.set(0.2, 0.6, 0.45 * f.k);
+      // eggplant: in her hand, drooping, then falling and tumbling to the ground
+      const e = eggplantAt(F); egg.visible = e.visible;
+      if (e.visible) { if (e.held && hands.trader1) egg.position.copy(hands.trader1).add(v.set(0, 0.05, 0.02)); else egg.position.set(...e.pos);
+        egg.rotation.set(0.3 + e.spin, 0.2, -0.2 - 0.8 * e.spin); hi.rotation.z = 1.25 * e.droop; if (F > EGG_DROP + 12) { egg.rotation.set(Math.PI / 2, 0.4, 0.2); egg.position.y = 0.045; } }
+      // leaf: off the tray on "layu" (f274), see-saws down to the ground
+      const lf = Math.max(0, F - 274) / 30; leaf.position.set(leafFrom[0] + 0.05 * Math.sin(lf * 6), Math.max(0.01, leafFrom[1] - 0.45 * lf), leafFrom[2] + 0.15 * lf); leaf.rotation.set(0.6 * Math.sin(lf * 6), 0, 0.4 * Math.sin(lf * 6 + 1));
+      // lid of the ice chest + mist once it is open
+      (W.chest.userData.lid as THREE.Object3D).rotation.x = -lidAngle(F);
+      const open = ease((F - LID_OPEN[0]) / (LID_OPEN[1] - LID_OPEN[0]));
+      mist.forEach((s) => { const i = s.userData.i as number, ph = (t * 0.35 + hash(i)) % 1, a = hash(i + 7) * 6.28, rr = 0.25 * hash(i + 3);
+        s.position.set(CHEST.at[0] + rr * Math.cos(a), CHEST.h + 0.02 + 0.5 * ph, CHEST.at[1] + rr * Math.sin(a) * 0.6);
+        const sz = 0.18 + 0.35 * ph; s.scale.set(sz, sz, sz); (s.material as THREE.SpriteMaterial).opacity = open * 0.5 * Math.sin(Math.PI * ph); });
+      flies.forEach((fl, i) => { const a = t * (2.2 + i * 0.7) + i * 2; fl.position.set(leafFrom[0] - 0.2 + 0.14 * Math.cos(a), leafFrom[1] + 0.2 + 0.05 * Math.sin(a * 1.7), leafFrom[2] + 0.12 * Math.sin(a)); });
+      // hens peck now and then
+      W.hens.forEach((h, i) => { const p = Math.max(0, Math.sin(t * 2.2 + i * 2.1)) ** 6; h.rotation.z = -0.5 * p; h.position.y = 0; });
+      void up;
+    },
+  };
+};

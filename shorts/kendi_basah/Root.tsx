@@ -1,12 +1,17 @@
 // Kendi Basah · compositions. KendiSet: the set still (stop 3), one frame per view (layout.ts SET_VIEWS).
 import React from "react";
 import { Composition } from "remotion";
-import { KendiBasah } from "./KendiBasah";
+import { KendiSetStill } from "./KendiSet";
 import { FPS, WIDTH, HEIGHT, SET_VIEWS } from "./layout";
+import { KendiBasah } from "./KendiBasah";
+import { BLOCK1_END } from "./shots";
 
 export const Root: React.FC = () => (
   <>
-    <Composition id="KendiSet" component={KendiBasah} durationInFrames={SET_VIEWS.length} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ hour: "afternoon" as const, skeleton: false }} />
-    <Composition id="KendiSetNight" component={KendiBasah} durationInFrames={SET_VIEWS.length} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ hour: "night" as const, skeleton: false }} />
+    <Composition id="KendiSet" component={KendiSetStill} durationInFrames={SET_VIEWS.length} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ hour: "afternoon" as const, skeleton: false }} />
+    <Composition id="KendiSetNight" component={KendiSetStill} durationInFrames={SET_VIEWS.length} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ hour: "night" as const, skeleton: false }} />
+    {/* block 1 = panels 1-4 (f0-580), with captions and voice; and the same without captions for checkers/flaw_scan.py */}
+    <Composition id="KendiBlock1" component={KendiBasah} durationInFrames={BLOCK1_END + 1} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ captions: true, from: 0 }} />
+    <Composition id="KendiBlock1Clean" component={KendiBasah} durationInFrames={BLOCK1_END + 1} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ captions: false, from: 0 }} />
   </>
 );

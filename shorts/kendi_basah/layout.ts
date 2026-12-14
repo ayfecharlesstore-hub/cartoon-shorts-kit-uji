@@ -47,8 +47,8 @@ export const INNER = { base: 0.08, height: KENDI.height - 0.12, radius: (y: numb
 export const CHEST = { at: [-0.25, 2.05] as [number, number], w: 1.05, d: 0.62, h: 0.58, lid: 1.15 /* rad open */ };
 
 // ---------- the cast (marks on the ground, m) ----------
-export const HERO_AT: [number, number] = [0.85, -1.85];
-export const MERCHANT_AT: [number, number] = [0.75, 1.75];
+export const HERO_AT: [number, number] = [0.9, -1.9];
+export const MERCHANT_AT: [number, number] = [0.68, 1.8];
 export const TRADER1_AT: [number, number] = [-4.1, -2.0];
 export const TRADER2_AT: [number, number] = [-2.6, 2.05];
 

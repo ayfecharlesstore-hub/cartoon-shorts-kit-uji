@@ -161,8 +161,8 @@ export const gayung = () => { const g = new THREE.Group();
   return shadowed(g); };
 
 // ---------- the ICE CHEST: thick wooden box lined with zinc, lid open on its hinges, blocks of ice inside, rope handles ----------
-export const iceChest = () => {
-  const { w, d, h, lid } = CHEST, B = new Builder(), wood = paintedWood({ base: "#5d86b8", width: 0.14, metres: 1.1, grain: 0.8, edge: 0.25 }), trim = paintedMetal("#c99a2e", { rough: 0.35, metal: 0.5 });
+export const iceChest = (lid = CHEST.lid) => {
+  const { w, d, h } = CHEST, B = new Builder(), wood = paintedWood({ base: "#5d86b8", width: 0.14, metres: 1.1, grain: 0.8, edge: 0.25 }), trim = paintedMetal("#c99a2e", { rough: 0.35, metal: 0.5 });
   const t = 0.05, zinc = paintedMetal(COL.zinc, { rough: 0.3, metal: 0.6 });
   B.box(w, h, t, wood, 0, h / 2, d / 2 - t / 2, 0.01); B.box(w, h, t, wood, 0, h / 2, -d / 2 + t / 2, 0.01);
   B.box(t, h, d, wood, w / 2 - t / 2, h / 2, 0, 0.01); B.box(t, h, d, wood, -w / 2 + t / 2, h / 2, 0, 0.01); B.box(w, t, d, wood, 0, t / 2 + 0.06, 0, 0.01);
@@ -174,7 +174,7 @@ export const iceChest = () => {
   const g = B.done();
   // lid on its back hinge, open by `lid` rad
   const L = new Builder(); L.box(w + 0.03, 0.06, d + 0.03, wood, 0, 0.03, d / 2, 0.01); L.box(w - 0.1, 0.012, d - 0.1, zinc, 0, -0.004, d / 2, 0);
-  const lg = L.done(); lg.position.set(0, h, -d / 2); lg.rotation.x = -lid; g.add(lg);
+  const lg = L.done(); lg.position.set(0, h, -d / 2); lg.rotation.x = -lid; g.add(lg); g.userData.lid = lg;
   // ice blocks: pale, a little see-through, with a cool glow
   const ice = new THREE.MeshStandardMaterial({ color: COL.ice, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.88, emissive: new THREE.Color("#7fd2ff"), emissiveIntensity: 0.18 });
   const R = rnd(9); for (let i = 0; i < 4; i++) { const bx = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.2, 0.22), ice); bx.position.set(-w / 2 + 0.22 + i * 0.22, h - 0.02 + R() * 0.04, (R() - 0.5) * 0.18); bx.rotation.set((R() - 0.5) * 0.2, (R() - 0.5) * 0.6, (R() - 0.5) * 0.2); bx.castShadow = true; g.add(bx); }
