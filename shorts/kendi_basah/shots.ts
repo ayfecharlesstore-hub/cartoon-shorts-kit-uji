@@ -28,7 +28,8 @@ export const SHOTS: ShotDef[] = [
     cam: drift(S([H[0] + 1.6, 1.05, H[1] + 2.6], [H[0] + 0.1, 0.95, H[1] - 0.4]), S([H[0] + 1.35, 1.02, H[1] + 2.3], [H[0] + 0.15, 0.95, H[1] - 0.4])) },
   // ---- panel 2 ("Kau tahu"): low wide lane, sliding sideways → macro of the wilted greens ----
   { id: "2a lane low", panel: 2, f0: 146, f1: 265, hour: "afternoon",
-    cam: drift(S([3.6, 0.62, 0.6], [-4.5, 1.25, -0.4], 95), S([3.1, 0.66, -0.2], [-4.5, 1.2, -0.6], 95)) },
+    // low, close on trader 1 fanning herself, the hot lane running away behind her
+    cam: drift(S([T1[0] + 1.9, 0.75, T1[1] + 1.55], [T1[0] - 0.4, 1.15, T1[1] - 0.1], 95), S([T1[0] + 1.6, 0.78, T1[1] + 1.25], [T1[0] - 0.4, 1.15, T1[1] - 0.15], 95)) },
   { id: "2b wilted greens", panel: 2, f0: 266, f1: 315, hour: "afternoon",
     cam: push(drift(S([ST1[0] + 0.55, 1.25, ST1[1] + 0.55], [ST1[0] + 0.62, 0.8, ST1[1] - 0.4], 100), S([ST1[0] + 0.55, 1.2, ST1[1] + 0.45], [ST1[0] + 0.62, 0.8, ST1[1] - 0.4], 100)), 274, 0.12) },
   // ---- panel 3: the limp eggplant in the trader's hand, it flops and falls on "hari" ----
@@ -36,9 +37,9 @@ export const SHOTS: ShotDef[] = [
     cam: drift(S([T1[0] + 0.25, 1.05, T1[1] + 0.95], [T1[0] + 0.15, 0.95, T1[1]], 100), S([T1[0] + 0.22, 1.0, T1[1] + 0.8], [T1[0] + 0.15, 0.9, T1[1]], 100)) },
   // ---- panel 4: the rich merchant opens the ice chest (low camera, the chest looks grand) → macro of the ice ----
   { id: "4a chest opens", panel: 4, f0: 401, f1: 494, hour: "afternoon",
-    cam: push(drift(S([C[0] - 0.9, 0.5, C[1] - 1.7], [C[0] + 0.35, 0.85, C[1] + 0.2], 87.7), S([C[0] - 0.7, 0.52, C[1] - 1.45], [C[0] + 0.3, 0.85, C[1] + 0.2], 87.7)), 463, 0.15) },
+    cam: push(drift(S([C[0] - 0.35, 0.5, C[1] - 1.9], [C[0] + 0.75, 0.9, C[1] + 0.1], 87.7), S([C[0] - 0.25, 0.52, C[1] - 1.65], [C[0] + 0.7, 0.9, C[1] + 0.1], 87.7)), 463, 0.15) },
   { id: "4b ice macro", panel: 4, f0: 495, f1: 580, hour: "afternoon",
-    cam: drift(S([C[0] + 0.05, 1.05, C[1] - 0.75], [C[0], 0.5, C[1]], 100), S([C[0] + 0.02, 0.98, C[1] - 0.6], [C[0], 0.5, C[1]], 100)) },
+    cam: drift(S([C[0] + 0.05, 0.95, C[1] - 0.62], [C[0], 0.52, C[1] + 0.02], 100), S([C[0] + 0.02, 0.9, C[1] - 0.52], [C[0], 0.52, C[1] + 0.02], 100)) },
 ];
 export const BLOCK1_END = 580;
 export const shotAt = (F: number) => SHOTS.find((s) => F >= s.f0 && F <= s.f1) ?? SHOTS[SHOTS.length - 1];

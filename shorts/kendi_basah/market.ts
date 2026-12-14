@@ -140,9 +140,9 @@ export const kendi = (wet = 1): KendiObj => {
   for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28 + R(), d = rIn * (0.3 + 0.6 * R()); tomato(B, d * Math.cos(a), INNER.base + INNER.height - 0.1 + R() * 0.03, d * Math.sin(a), 0.05, R); }
   g.add(B.done());
   // water beads on the outer wall: tiny glossy spheres, more towards the belly
-  const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: "#d8efff", roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.55, envMapIntensity: 2 }), 220);
+  const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.02, metalness: 0.0, transparent: true, opacity: 0.28, envMapIntensity: 2.5 }), 220);
   { const R2 = rnd(33), M = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(); let n = 0;
-    while (n < 220) { const y = H * (0.12 + 0.72 * R2()), a = R2() * 6.28, r = kendiRadius(y) + 0.003, sz = 0.0035 + 0.0045 * R2();
+    while (n < 220) { const y = H * (0.12 + 0.72 * R2()), a = R2() * 6.28, r = kendiRadius(y) + 0.003, sz = 0.003 + 0.004 * R2();
       M.compose(new THREE.Vector3(r * Math.sin(a), y, r * Math.cos(a)), q, s.set(sz, sz * 1.25, sz)); drops.setMatrixAt(n++, M); } }
   drops.castShadow = false; drops.userData.noInk = true; g.add(drops);
   // a damp dark patch on the ground around the foot
@@ -163,7 +163,7 @@ export const gayung = () => { const g = new THREE.Group();
 // ---------- the ICE CHEST: thick wooden box lined with zinc, lid open on its hinges, blocks of ice inside, rope handles ----------
 export const iceChest = (lid = CHEST.lid) => {
   const { w, d, h } = CHEST, B = new Builder(), wood = paintedWood({ base: "#5d86b8", width: 0.14, metres: 1.1, grain: 0.8, edge: 0.25 }), trim = paintedMetal("#c99a2e", { rough: 0.35, metal: 0.5 });
-  const t = 0.05, zinc = paintedMetal(COL.zinc, { rough: 0.3, metal: 0.6 });
+  const t = 0.05, zinc = paintedMetal("#d6e0e6", { rough: 0.35, metal: 0.25 });
   B.box(w, h, t, wood, 0, h / 2, d / 2 - t / 2, 0.01); B.box(w, h, t, wood, 0, h / 2, -d / 2 + t / 2, 0.01);
   B.box(t, h, d, wood, w / 2 - t / 2, h / 2, 0, 0.01); B.box(t, h, d, wood, -w / 2 + t / 2, h / 2, 0, 0.01); B.box(w, t, d, wood, 0, t / 2 + 0.06, 0, 0.01);
   B.box(w - 2 * t, 0.01, d - 2 * t, zinc, 0, h - 0.06, 0, 0);
@@ -176,7 +176,7 @@ export const iceChest = (lid = CHEST.lid) => {
   const L = new Builder(); L.box(w + 0.03, 0.06, d + 0.03, wood, 0, 0.03, d / 2, 0.01); L.box(w - 0.1, 0.012, d - 0.1, zinc, 0, -0.004, d / 2, 0);
   const lg = L.done(); lg.position.set(0, h, -d / 2); lg.rotation.x = -lid; g.add(lg); g.userData.lid = lg;
   // ice blocks: pale, a little see-through, with a cool glow
-  const ice = new THREE.MeshStandardMaterial({ color: COL.ice, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.88, emissive: new THREE.Color("#7fd2ff"), emissiveIntensity: 0.18 });
+  const ice = new THREE.MeshStandardMaterial({ color: "#c8f0ff", roughness: 0.08, metalness: 0, transparent: true, opacity: 0.92, emissive: new THREE.Color("#8fdcff"), emissiveIntensity: 0.45 });
   const R = rnd(9); for (let i = 0; i < 4; i++) { const bx = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.2, 0.22), ice); bx.position.set(-w / 2 + 0.22 + i * 0.22, h - 0.02 + R() * 0.04, (R() - 0.5) * 0.18); bx.rotation.set((R() - 0.5) * 0.2, (R() - 0.5) * 0.6, (R() - 0.5) * 0.2); bx.castShadow = true; g.add(bx); }
   g.position.set(CHEST.at[0], 0, CHEST.at[1]); g.rotation.y = Math.PI;
   return shadowed(g);

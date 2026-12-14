@@ -30,7 +30,7 @@ export const mountAnim = (W: World) => {
   const st = STALLS_BG[0], leaf = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), mt("#8a9a3a", 0.05, { side: THREE.DoubleSide })); leaf.scale.set(0.07, 0.006, 0.03); leaf.castShadow = true; root.add(leaf);
   const leafFrom: [number, number, number] = [st.at[0] + 0.65, st.tableH + 0.09, st.at[1] - 0.4];
   // ---- cold mist out of the ice chest: soft sprites drifting up and fading ----
-  const mistM = (o: number) => new THREE.SpriteMaterial({ map: haloTex(), color: "#ffffff", transparent: true, opacity: o, depthWrite: false });
+  const mistM = (o: number) => new THREE.SpriteMaterial({ map: haloTex(), color: "#e8f6ff", transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
   const mist = Array.from({ length: 14 }, (_, i) => { const s = new THREE.Sprite(mistM(0)); s.userData.i = i; root.add(s); return s; });
   // ---- flies over the wilted tray (tiny dark dots on loops) ----
   const flies = Array.from({ length: 3 }, () => { const f = new THREE.Mesh(new THREE.SphereGeometry(0.008, 6, 4), mt("#1a1210")); root.add(f); return f; });
@@ -66,7 +66,7 @@ export const mountAnim = (W: World) => {
       const open = ease((F - LID_OPEN[0]) / (LID_OPEN[1] - LID_OPEN[0]));
       mist.forEach((s) => { const i = s.userData.i as number, ph = (t * 0.35 + hash(i)) % 1, a = hash(i + 7) * 6.28, rr = 0.25 * hash(i + 3);
         s.position.set(CHEST.at[0] + rr * Math.cos(a), CHEST.h + 0.02 + 0.5 * ph, CHEST.at[1] + rr * Math.sin(a) * 0.6);
-        const sz = 0.18 + 0.35 * ph; s.scale.set(sz, sz, sz); (s.material as THREE.SpriteMaterial).opacity = open * 0.5 * Math.sin(Math.PI * ph); });
+        const sz = 0.18 + 0.35 * ph; s.scale.set(sz, sz, sz); (s.material as THREE.SpriteMaterial).opacity = open * 0.32 * Math.sin(Math.PI * ph); });
       flies.forEach((fl, i) => { const a = t * (2.2 + i * 0.7) + i * 2; fl.position.set(leafFrom[0] - 0.2 + 0.14 * Math.cos(a), leafFrom[1] + 0.2 + 0.05 * Math.sin(a * 1.7), leafFrom[2] + 0.12 * Math.sin(a)); });
       // hens peck now and then
       W.hens.forEach((h, i) => { const p = Math.max(0, Math.sin(t * 2.2 + i * 2.1)) ** 6; h.rotation.z = -0.5 * p; h.position.y = 0; });

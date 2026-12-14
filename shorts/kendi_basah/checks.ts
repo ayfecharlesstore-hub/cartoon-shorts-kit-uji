@@ -6,7 +6,7 @@ import { checkContacts, capsuleAir, type P3 } from "../../checkers/contacts";
 import { solvePose, DIM, type Pose3 } from "../../kit/character/skeleton";
 import { D_SCALE, KENDI, kendiRadius, CHEST, HEIGHT } from "./layout";
 import { SHOTS, CUTS, BLOCK1_END, camAt } from "./shots";
-import { heroPose, merchantPose, trader1Pose, trader2Pose, gayungAt, lidEdge, HAND_R } from "./acting";
+import { heroPose, merchantPose, trader1Pose, trader2Pose, gayungAt, lidEdge, eggplantAt, HAND_R } from "./acting";
 import { HERO, MERCHANT, TRADER1, TRADER2 } from "./cast";
 
 const FR = BLOCK1_END + 1, ANKLE = 0.034 * D_SCALE;
@@ -38,7 +38,8 @@ const reach = (name: string, f0: number, f1: number, hand: (F: number) => P3, ta
   let w = 0, wf = f0; for (let F = f0; F <= f1; F++) { const a = hand(F), b = target(F), d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (d > w) { w = d; wf = F; } }
   return { line: `REACH ${name} (f${f0}-${f1}): widest gap ${(w * 100).toFixed(1)} cm at f${wf} (≤ ${max * 100} cm) → ${w <= max ? "PASS" : "FAIL"}`, pass: w <= max }; };
 const R = [reach("hero right hand → gayung grip", 0, 145, (F) => m(joints(heroPose(F), F).handR), (F) => gayungAt(F).hand),
-  reach("merchant left hand → lid edge", 440, 475, (F) => m(joints(merchantPose(F), F).handL), (F) => lidEdge(F))];
+  reach("merchant left hand → lid edge", 440, 475, (F) => m(joints(merchantPose(F), F).handL), (F) => lidEdge(F)),
+  reach("trader 1 right hand → eggplant", 318, 367, (F) => m(joints(trader1Pose(F), F).handR), (F) => eggplantAt(F).hold)];
 // compact report: every FAIL line, and a count of the PASS lines
 const lines = con.lines.filter((l) => l.includes("FAIL")), passN = con.lines.filter((l) => l.includes("PASS")).length;
 const ok = cam.pass && con.pass && R.every((r) => r.pass);

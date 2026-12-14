@@ -48,7 +48,7 @@ export const EGG_DROP = 367;
 /** the eggplant in her hand (m) and its droop 0-1; after the drop it falls and lies on the ground */
 export const eggplantAt = (F: number) => {
   const t = TRADER1_AT, up = ramp(F, 318, 330), droop = ramp(F, 336, 360), fall = Math.max(0, F - EGG_DROP) / 30;
-  const hold: [number, number, number] = [t[0] + 0.16, 0.92 + 0.08 * up, t[1] + 0.3];
+  const hold: [number, number, number] = [t[0] + 0.24, 0.8 + 0.05 * up, t[1] + 0.26];   // out to her side at chest height, clear of the face
   const y = Math.max(0.05, hold[1] - 4.9 * fall * fall), k = Math.min(1, fall * 4);
   return { pos: [hold[0] + 0.05 * k, F > EGG_DROP ? y : hold[1], hold[2] + 0.06 * k] as [number, number, number], hold, droop, held: F >= 316 && F <= EGG_DROP, visible: F >= 316, spin: 2.2 * k };
 };
