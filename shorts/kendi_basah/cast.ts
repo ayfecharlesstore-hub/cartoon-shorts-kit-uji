@@ -7,12 +7,12 @@ const BASE = { stripeA: "#E54826", stripeB: "#F9F0E7", bandana: "#E13525", dots:
 
 export interface CastMember { id: string; style: Style3; face: Face }
 
-/** DIA / Si Kendi Bocor: young farmer, wide straw hat, moss-green shirt, red-brown sarong band */
+/** DIA / Si Kendi Bocor: young farmer (caping pending: the kit has no conical hat yet), moss-green shirt, red-brown sarong band */
 export const HERO: CastMember = {
   id: "hero",
   style: { ...BASE, width: 1.0,
     clothes: [{ t: "plain", color: "#3F8A4A" }, { t: "buttons", ang: 0, s0: 0.62, s1: 0.98, n: 3, r: 0.035, color: "#F3E7C8" }, { t: "band", s0: 0.0, s1: 0.36, color: "#B5462E" }, { t: "band", s0: 0.17, s1: 0.2, color: "#E8B04A" }],
-    hat: { t: "straw", color: "#E6C46A", band: "#8A5A2A" }, hair: { color: "#2B1E1A", theta: 0.7 } },
+    hat: null, hair: { color: "#2B1E1A", theta: 0.55, spikes: 7, amp: 0.08 } },
   face: { eyes: "O", mouth: "smile", eyesY: 0.02 },
 };
 

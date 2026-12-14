@@ -19,7 +19,7 @@ export const PRESETS: Record<Hour, ShipPreset> = {
   /** CLEAN AFTERNOON: warm white sun at 32°, light fill, clean blue sky, turquoise sea; the sunset is only an ACCENT
    *  (a cream band on the horizon, clouds with a peach belly). No orange veil: the fog is pale blue. Tone mapping: Neutral (world.ts) */
   afternoon: { hdr: "sky/kloppenheim_06_puresky_2k.hdr", light: { sun: [0.55, 0.78, 0.3], strength: 3.6, fill: 1.5, warm: "#fff2dc", soft: 1.5 },
-    env: 0.3, bg: 1.0, blur: 0, fog: [45, 520], fogColor: "#e6e4dc", shadow: "#4a293b", satur: 0.14, skyTint: "#ffffff", skyCol: "#d6e4fa", groundCol: "#f0d6ae", expo: 1.0,
+    env: 0.3, bg: 1.0, blur: 0, fog: [45, 520], fogColor: "#dfe7e4", shadow: "#4a293b", satur: 0.14, skyTint: "#ffffff", skyCol: "#d6e4fa", groundCol: "#cdbf9c", expo: 1.0,
     sea: { near: "#0a93ac", far: "#22bcc6", crest: "#5fe6e0", sky: "#3aa4e4", horizon: "#a6e6ea", foam: "#ffffff", stroke: 1, sunGlint: 0.7, fog: "#c4e6ee", fogD: [320, 2200], warm: 0.12 },
     character: { shadow: "#4a293b", strength: 0.5, length: 1.3, color: "#fff2e2", ambient: "#b8c4e0" }, painted: { top: "#3a8ee4", hor: "#fff0d8", paint: 1, halo: 0.5 } },
   /** BRIGHT NIGHT: strong blue moon, high blue fill, deep blue sky, blue sea with reflections; the ship reads whole and nothing is black.

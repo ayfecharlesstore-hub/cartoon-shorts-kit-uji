@@ -14,18 +14,18 @@ export const LANE = { halfWidth: 2.3, length: 40 };
 
 // ---------- stalls: centre of the table front edge, facing (rad around y; 0 = facing +z) ----------
 export type StallSpec = { at: [number, number]; face: number; w: number; d: number; tableH: number; postH: number; cloth: [string, string]; sign?: string };
-export const STALL_A: StallSpec = { at: [0.0, -2.9], face: 0, w: 2.0, d: 0.85, tableH: 0.78, postH: 2.25, cloth: ["#2f8f5b", "#f3ead2"], sign: "SAYUR" };
-export const STALL_B: StallSpec = { at: [1.4, 2.9], face: Math.PI, w: 2.6, d: 0.95, tableH: 0.82, postH: 2.45, cloth: ["#2a5fc4", "#f4c23c"], sign: "ES DARI KOTA" };
+export const STALL_A: StallSpec = { at: [0.0, -2.9], face: 0, w: 2.0, d: 0.85, tableH: 0.78, postH: 2.25, cloth: ["#2a6fd0", "#2a6fd0"], sign: "SAYUR" };
+export const STALL_B: StallSpec = { at: [1.4, 2.9], face: Math.PI, w: 2.6, d: 0.95, tableH: 0.82, postH: 2.45, cloth: ["#e8732a", "#f6efe0"], sign: "ES DARI KOTA" };
 /** background stalls (both sides of the lane), cloth colours vary by seed */
 export const STALLS_BG: StallSpec[] = [
-  { at: [-4.2, -2.9], face: 0, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#d8572e", "#f6e6c4"], sign: "TOMAT" },
-  { at: [-8.4, -2.9], face: 0, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#e2a72e", "#7a3b22"] },
-  { at: [4.4, -2.9], face: 0, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#8a3fa8", "#f2e4f4"], sign: "TERONG" },
-  { at: [-3.0, 2.9], face: Math.PI, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#c23a3a", "#f6efe0"] },
-  { at: [-7.4, 2.9], face: Math.PI, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#2a9aa8", "#f4efe2"] },
-  { at: [5.8, 2.9], face: Math.PI, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#5f8f2a", "#f1e9c8"] },
-  { at: [9.6, -2.9], face: 0, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#d8572e", "#f6e6c4"] },
-  { at: [10.0, 2.9], face: Math.PI, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#e2a72e", "#f6e6c4"] },
+  { at: [-4.2, -2.9], face: 0, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#e8732a", "#e8732a"], sign: "TOMAT" },
+  { at: [-8.4, -2.9], face: 0, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#2a6fd0", "#2a6fd0"] },
+  { at: [4.4, -2.9], face: 0, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#3f9a4a", "#f4efe2"], sign: "TERONG" },
+  { at: [-3.0, 2.9], face: Math.PI, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#2a6fd0", "#2a6fd0"] },
+  { at: [-7.4, 2.9], face: Math.PI, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#d8322e", "#f6efe0"] },
+  { at: [5.8, 2.9], face: Math.PI, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#e8732a", "#e8732a"] },
+  { at: [9.6, -2.9], face: 0, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#3f9a4a", "#3f9a4a"] },
+  { at: [10.0, 2.9], face: Math.PI, w: 2.2, d: 0.85, tableH: 0.78, postH: 2.2, cloth: ["#2a6fd0", "#2a6fd0"] },
 ];
 /** the market gate at the far −x end of the lane */
 export const GATE = { x: -14, sign: "PASAR" };
