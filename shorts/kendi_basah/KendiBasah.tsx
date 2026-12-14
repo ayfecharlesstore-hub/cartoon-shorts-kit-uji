@@ -60,8 +60,8 @@ const Captions: React.FC<{ from: number }> = ({ from }) => {
     <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 520, pointerEvents: "none" }}>
       <div style={{ maxWidth: 940, textAlign: "center", fontFamily: "Arial Black, 'DejaVu Sans', Arial, sans-serif", fontSize: 84, lineHeight: 1.12, fontWeight: 900, textTransform: "uppercase" }}>
         {c.map((w, k) => { const on = t >= w.a - 0.03 && t < w.b + 0.05, shown = t >= w.a - 0.03;
-          return <span key={k} style={{ color: on ? "#ffd23a" : "#ffffff", opacity: shown ? 1 : 0, WebkitTextStroke: "11px #1a1010", paintOrder: "stroke", marginRight: 22,
-            display: "inline-block", transform: `scale(${on ? 1.08 : 1})`, textShadow: "6px 7px 0 rgba(20,10,10,0.85)" }}>{w.w.replace(/["“”]/g, "")}</span>; })}
+          return <span key={k} style={{ color: on ? "#ffd23a" : "#ffffff", WebkitTextStroke: "11px #1a1010", paintOrder: "stroke", marginRight: 22,
+            display: shown ? "inline-block" : "none", transform: `scale(${on ? 1.08 : 1})`, textShadow: "6px 7px 0 rgba(20,10,10,0.85)" }}>{w.w.replace(/["“”]/g, "")}</span>; })}
       </div>
     </AbsoluteFill>
   );
