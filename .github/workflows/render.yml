@@ -1,0 +1,31 @@
+name: render-test
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test (10 s, 50%) atau full (10 s, 100%)"
+        default: test
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: npm ci
+      - run: npm run fetch-assets
+      - run: npm run typecheck && npm run check
+      - name: Render (CPU, swangle)
+        run: |
+          SCALE=0.5; [ "${{ inputs.mode }}" = "full" ] && SCALE=1
+          npx remotion render examples/pirate_ship/index.ts PirateShip out/pirate_ship.mp4 \
+            --scale=$SCALE --gl=swangle --concurrency=1 --timeout=300000
+      - name: Cek frame hitam (dek)
+        run: |
+          ffmpeg -v error -i out/pirate_ship.mp4 -vf "crop=iw*0.37:ih*0.2:0:ih*0.73,format=gray,scale=1:1" -f rawvideo out/luma.raw
+          python3 -c "d=open('out/luma.raw','rb').read();b=[i for i,v in enumerate(d) if v<60];print('frames',len(d),'gelap',len(b),b[:5]);exit(1 if b else 0)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pirate_ship, path: out/*.mp4 }
