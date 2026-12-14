@@ -55,12 +55,12 @@ export const SHOTS: ShotDef[] = [
   // ---- panel 8 (night, after a dip): he brings the small pot, lowers it in (top-down), pours the sand, waters it until it is dark ----
   { id: "8a night pot", panel: 8, f0: 854, f1: 916, hour: "night",
     cam: drift(S([H[0] + 1.35, 1.15, H[1] + 1.7], [H[0] + 0.25, 0.95, H[1] - 0.25]), S([H[0] + 1.15, 1.12, H[1] + 1.45], [H[0] + 0.3, 0.95, H[1] - 0.3])) },
-  { id: "8b pot in (top)", panel: 8, f0: 917, f1: 990, hour: "night",
-    // from the far side of the kendi (away from the hero, so his caping does not fill the frame), looking down into the mouth
-    cam: drift(S([K[0] + 0.42, 1.85, K[1] - 0.3], [K[0] - 0.02, 0.6, K[1] + 0.02], 100), S([K[0] + 0.36, 1.75, K[1] - 0.26], [K[0] - 0.02, 0.6, K[1] + 0.02], 100)) },
-  // the sand from the far side, low over the lip: the stream falls into the ring, the hero's face lit by the lamp behind
-  { id: "8c sand", panel: 8, f0: 991, f1: 1041, hour: "night",
-    cam: drift(S([K[0] + 0.35, 1.25, K[1] - 0.75], [K[0] - 0.1, 0.9, K[1] + 0.15], 100), S([K[0] + 0.3, 1.22, K[1] - 0.65], [K[0] - 0.1, 0.9, K[1] + 0.15], 100)) },
+  // low across the lip from the far side: the small pot sinks into the mouth, his face behind it lit by the lamp
+  { id: "8b pot in", panel: 8, f0: 917, f1: 990, hour: "night",
+    cam: drift(S([K[0] + 0.55, 1.18, K[1] - 0.6], [K[0] - 0.15, 0.98, K[1] + 0.15], 100), S([K[0] + 0.48, 1.16, K[1] - 0.52], [K[0] - 0.15, 0.98, K[1] + 0.15], 100)) },
+  // top-down from the far side (he stands upright now): the sand stream fills the ring round the small pot
+  { id: "8c sand (top)", panel: 8, f0: 991, f1: 1041, hour: "night",
+    cam: drift(S([K[0] + 0.3, 1.95, K[1] - 0.28], [K[0] - 0.02, 0.6, K[1] + 0.02], 100), S([K[0] + 0.26, 1.85, K[1] - 0.24], [K[0] - 0.02, 0.6, K[1] + 0.02], 100)) },
   { id: "8d water", panel: 8, f0: 1042, f1: 1089, hour: "night",
     cam: drift(S([H[0] + 1.45, 1.05, H[1] + 1.85], [H[0] + 0.3, 0.85, H[1] - 0.3]), S([H[0] + 1.25, 1.05, H[1] + 1.6], [H[0] + 0.3, 0.85, H[1] - 0.3])) },
 ];
