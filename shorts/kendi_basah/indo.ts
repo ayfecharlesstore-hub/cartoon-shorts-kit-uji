@@ -15,9 +15,9 @@ const tex = (W: number, H: number, draw: (g: CanvasRenderingContext2D) => void) 
 /** the lane: grey-red paving blocks (one repeat = 2 m), worn, with dry leaves and dust; packed brown earth outside the lane */
 export const pavedGround = (laneHalf: number) => {
   const pav = tex(1024, 1024, (g) => { const R = rnd(5), bw = 1024 / 10, bh = 1024 / 20;
-    g.fillStyle = "#6f6a62"; g.fillRect(0, 0, 1024, 1024);
+    g.fillStyle = "#857f76"; g.fillRect(0, 0, 1024, 1024);
     for (let j = 0; j < 20; j++) for (let i = -1; i < 11; i++) { const x = i * bw + (j % 2 ? bw / 2 : 0), y = j * bh, c = R();
-      g.fillStyle = c < 0.55 ? vary("#a59c8e", R, 0.08) : c < 0.85 ? vary("#b07a5a", R, 0.08) : vary("#8f8a80", R, 0.08);
+      g.fillStyle = c < 0.7 ? vary("#aaa398", R, 0.05) : c < 0.88 ? vary("#a98c76", R, 0.05) : vary("#9a958c", R, 0.05);
       g.fillRect(x + 3, y + 3, bw - 6, bh - 6); g.fillStyle = "rgba(255,248,232,0.22)"; g.fillRect(x + 3, y + 3, bw - 6, 4); }
     for (let i = 0; i < 22; i++) { const x = R() * 1024, y = R() * 1024, r = 50 + R() * 120, gr = g.createRadialGradient(x, y, 0, x, y, r);
       gr.addColorStop(0, "rgba(150,118,84,0.35)"); gr.addColorStop(1, "rgba(150,118,84,0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
@@ -91,7 +91,7 @@ export const greenHills = () => { const g = new THREE.Group(), R = rnd(77);
   for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 + R() * 0.3, d = 240 + R() * 140, s = 50 + R() * 60;
     const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), mt(vary(i % 2 ? "#5f8f44" : "#6f9a4e", R, 0.06)));
     m.scale.set(s * 1.8, s * (0.22 + 0.18 * R()), s); m.position.set(Math.cos(a) * d, -2, Math.sin(a) * d); g.add(m); }
-  const v = new THREE.Mesh(new THREE.ConeGeometry(260, 230, 28, 1, true), mt("#6f86a8")); v.position.set(-620, 100, 160); g.add(v);
+  const v = new THREE.Mesh(new THREE.ConeGeometry(300, 170, 28, 1, true), mt("#5f7a6a")); v.position.set(-640, 70, 160); g.add(v);
   g.userData.noInk = true; return g; };
 /** tampah: a round flat woven tray on the table, with a pile of produce */
 export const tampah = (B: Builder, x: number, y: number, z: number, r: number, fill: "tomato" | "eggplant" | "chili" | "greens", seed: number) => {

@@ -37,7 +37,7 @@ const painted = (color: string, light: V3, shade: [number, number, number] = [0.
 
 const STRAW: P2[] = [[0, 0.4], [0.14, 0.395], [0.27, 0.365], [0.36, 0.3], [0.415, 0.2], [0.43, 0.08], [0.44, 0.045], [0.52, 0.03], [0.66, 0.022], [0.78, 0.034], [0.83, 0.03], [0.8, 0.005], [0.66, -0.008], [0.44, 0.0], [0, 0.0]];
 const TRI: P2[] = [[0, 0.25], [0.2, 0.24], [0.33, 0.19], [0.4, 0.08], [0.42, 0.01], [0.5, 0.0], [0.65, 0.0], [0.8, 0.0], [0.85, -0.012], [0.8, -0.028], [0.6, -0.03], [0.42, -0.03], [0, -0.03]];
-const CAPING: P2[] = [[0, 0.46], [0.06, 0.44], [0.3, 0.29], [0.6, 0.12], [0.86, 0.0], [0.88, -0.018], [0.84, -0.03], [0.6, -0.02], [0.44, -0.01], [0, -0.01]];
+const CAPING: P2[] = [[0, 0.74], [0.05, 0.71], [0.4, 0.37], [0.78, 0.0], [0.8, -0.018], [0.77, -0.03], [0.4, 0.25], [0, 0.52]];   // a steep cone, hollow inside (seen from below it reads as a caping, not a brim)
 const PECI: P2[] = [[0, 0.215], [0.3, 0.215], [0.4, 0.205], [0.432, 0.18], [0.45, 0.0], [0.44, -0.02], [0, -0.02]];
 /** Tricorn: the brim turns up on three sides (front and ±120°) and leaves three points. */
 const modTri: Mod = (r, y, phi) => { const b = Math.min(1, Math.max(0, (r - 0.42) / 0.43)), l = 0.5 + 0.5 * Math.cos(3 * phi); return [r <= 0.42 ? r : 0.42 + (r - 0.42) * (1 - 0.42 * l), y + 0.34 * Math.pow(b, 1.3) * l]; };
@@ -53,10 +53,13 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
   } else if (o.t === "caping") {
     g.add(new THREE.Mesh(lathe(CAPING, 64), painted(o.color, light, [0.8, 0.62, 0.5])), new THREE.Mesh(lathe(inflate(CAPING, 0.04), 64), inner));
     // woven rings down the cone and a small knob on top
-    for (const u of [0.25, 0.45, 0.65, 0.82]) { const r = 0.06 + (0.86 - 0.06) * u, yy = 0.44 * (1 - u) - 0.004; const a = new THREE.Mesh(new THREE.TorusGeometry(r, 0.011, 6, 64).rotateX(Math.PI / 2), painted(o.band, light)); a.position.y = yy + 0.012; g.add(a); }
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), painted(o.band, light)); knob.position.y = 0.46; g.add(knob);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.875, 0.014, 6, 72).rotateX(Math.PI / 2), ink); rim.position.y = -0.012; g.add(rim);
-    g.position.y = 0.27; g.rotation.x = -0.12;
+    // woven rings outside (seen from above) and inside the hollow (seen from below), a small knob on top
+    for (const u of [0.22, 0.42, 0.62, 0.82]) { const r = 0.05 + 0.73 * u;
+      const a = new THREE.Mesh(new THREE.TorusGeometry(r + 0.006, 0.011, 6, 64).rotateX(Math.PI / 2), painted(o.band, light)); a.position.y = 0.74 - 0.74 * (r / 0.78) + 0.01; g.add(a);
+      const b = new THREE.Mesh(new THREE.TorusGeometry(r * 0.985, 0.01, 6, 64).rotateX(Math.PI / 2), painted(o.band, light)); b.position.y = 0.52 - 0.55 * (r / 0.77) - 0.012; g.add(b); }
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), painted(o.band, light)); knob.position.y = 0.75; g.add(knob);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.79, 0.016, 6, 72).rotateX(Math.PI / 2), ink); rim.position.y = -0.014; g.add(rim);
+    g.position.y = 0.24; g.rotation.x = -0.2;
   } else if (o.t === "peci") {
     g.add(new THREE.Mesh(lathe(PECI, 56, (r, y, phi) => [r * (1 + 0.07 * Math.cos(2 * phi)), y]), painted(o.color, light, [0.7, 0.7, 0.8])), new THREE.Mesh(lathe(inflate(PECI, 0.035), 56, (r, y, phi) => [r * (1 + 0.07 * Math.cos(2 * phi)), y]), inner));
     g.position.y = 0.2; g.rotation.x = -0.1;
