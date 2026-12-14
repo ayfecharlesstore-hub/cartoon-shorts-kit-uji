@@ -29,7 +29,7 @@ export const SHOTS: ShotDef[] = [
   // ---- panel 2 ("Kau tahu"): low wide lane, sliding sideways → macro of the wilted greens ----
   { id: "2a lane low", panel: 2, f0: 146, f1: 265, hour: "afternoon",
     // low, close on trader 1 fanning herself, the hot lane running away behind her
-    cam: drift(S([T1[0] + 1.9, 0.75, T1[1] + 1.55], [T1[0] - 0.4, 1.15, T1[1] - 0.1], 95), S([T1[0] + 1.6, 0.78, T1[1] + 1.25], [T1[0] - 0.4, 1.15, T1[1] - 0.15], 95)) },
+    cam: drift(S([T1[0] + 1.35, 0.8, T1[1] + 1.15], [T1[0] - 0.5, 1.2, T1[1] - 0.15], 95), S([T1[0] + 1.15, 0.82, T1[1] + 0.95], [T1[0] - 0.5, 1.2, T1[1] - 0.2], 95)) },
   { id: "2b wilted greens", panel: 2, f0: 266, f1: 315, hour: "afternoon",
     cam: push(drift(S([ST1[0] + 0.55, 1.25, ST1[1] + 0.55], [ST1[0] + 0.62, 0.8, ST1[1] - 0.4], 100), S([ST1[0] + 0.55, 1.2, ST1[1] + 0.45], [ST1[0] + 0.62, 0.8, ST1[1] - 0.4], 100)), 274, 0.12) },
   // ---- panel 3: the limp eggplant in the trader's hand, it flops and falls on "hari" ----
