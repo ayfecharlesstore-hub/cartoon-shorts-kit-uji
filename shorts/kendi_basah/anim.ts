@@ -134,7 +134,7 @@ export const mountAnim = (W: World) => {
       const melt = ease((F - 1390) / 80), flood = ease((F - 1480) / 40);
       ices.forEach((m, i) => { const s = Math.max(0.05, 1 - 0.9 * melt); m.scale.set(ice0[i].x * s, ice0[i].y * s, ice0[i].z * s); m.visible = s > 0.06; });
       pool.visible = melt > 0.02; pool.position.y = 0.12 + (CHEST.h - 0.14) * Math.min(1, melt * 0.8 + flood * 0.3);
-      puddle.visible = flood > 0.01; const pr = 0.15 + 1.1 * flood; puddle.scale.set(pr * 1.3, pr, 1); puddle.position.set(CHEST.at[0] + 0.1, 0.006, CHEST.at[1] - CHEST.d / 2 - 0.25 * flood);
+      const dry = ease((F - 1700) / 80); puddle.visible = flood > 0.01 && dry < 0.99; const pr = (0.15 + 1.1 * flood) * (1 - 0.85 * dry); puddle.scale.set(pr * 1.3, pr, 1); puddle.position.set(CHEST.at[0] + 0.1, 0.006, CHEST.at[1] - CHEST.d / 2 - 0.25 * flood);
       floaters.forEach((e, i) => { e.visible = F >= 1487; e.position.y = pool.position.y + 0.01 * Math.sin(t * 2 + i); e.rotation.z = 0.15 * Math.sin(t * 1.5 + i); });
       // tomato: from the pot into his right hand
       const tm = tomatoAt(F); tomato.visible = tm.visible && !cutOn;

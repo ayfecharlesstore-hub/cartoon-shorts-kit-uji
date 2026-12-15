@@ -264,7 +264,7 @@ const buyerPose = (b: (typeof BUYERS)[number]) => (F: number): Pose3 => {
 };
 
 /** who is on set at frame F */
-const heroOn = (F: number) => !range(F, CUTAWAY[0], CUTAWAY[1]) && F < 2622;
+const heroOn = (F: number) => !range(F, CUTAWAY[0], CUTAWAY[1]) && !range(F, 2217, 2353) && F < 2622;   // off set for the cut-away and the top-down into the pot
 const dayOn = (F: number) => !isNight(F) && F < 2622;
 export const POSES = [
   { id: "hero", pose: heroPose, style: HERO.style, on: heroOn }, { id: "merchant", pose: merchantPose, style: MERCHANT.style, on: (F: number) => !isNight(F) },

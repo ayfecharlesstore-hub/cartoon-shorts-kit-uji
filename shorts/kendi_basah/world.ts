@@ -48,7 +48,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
     for (const [x, z, s] of [[-1.35, -2.5, 0.5], [-1.15, -2.25, 0.36], [2.0, -3.3, 0.42]] as const) {
       D.put(new THREE.SphereGeometry(0.5, 18, 12), mt("#c8774a", 0.15), [x, s * 0.45, z], [0, 0, 0], [s * 0.8, s * 0.9, s * 0.8]);
       D.cyl(s * 0.22, s * 0.16, mt("#b5643a", 0.15), x, s * 0.92, z); }
-    D.cyl(0.17, 0.3, mt("#5f7f9a", 0.5), 2.15, 0.15, -2.0, [0, 0, 0], 18, 0.2);   // the hero's water bucket
+    D.cyl(0.17, 0.3, mt("#5f7f9a", 0.5), 0.2, 0.15, -2.32, [0, 0, 0], 18, 0.2);   // the hero's water bucket (left of him, out of the cut-away shots)
     D.box(0.6, 0.4, 0.45, mt("#a77846"), 3.3, 0.2, 2.2, 0.02); D.box(0.5, 0.35, 0.4, mt("#b8885a"), 3.25, 0.58, 2.2, 0.02);
     // foreground of the wide view: sacks and a basket of tomatoes on the ground near the lens (cut by the frame edge)
     for (const [x, z, s] of [[3.55, -1.75, 1], [3.9, -1.45, 0.85], [3.5, 1.5, 0.95]] as const) D.ball(0.26 * s, mt("#cfae7a"), x, 0.22 * s, z, [1, 0.85, 0.9]);
