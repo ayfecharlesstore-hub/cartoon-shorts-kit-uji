@@ -184,7 +184,8 @@ export const iceChest = (lid = CHEST.lid) => {
   const lg = L.done(); lg.position.set(0, h, -d / 2); lg.rotation.x = -lid; g.add(lg); g.userData.lid = lg;
   // ice blocks: pale, a little see-through, with a cool glow
   const ice = new THREE.MeshStandardMaterial({ color: "#c8f0ff", roughness: 0.08, metalness: 0, transparent: true, opacity: 0.92, emissive: new THREE.Color("#8fdcff"), emissiveIntensity: 0.45 });
-  const R = rnd(9); for (let i = 0; i < 4; i++) { const bx = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.2, 0.22), ice); bx.position.set(-w / 2 + 0.22 + i * 0.22, h - 0.02 + R() * 0.04, (R() - 0.5) * 0.18); bx.rotation.set((R() - 0.5) * 0.2, (R() - 0.5) * 0.6, (R() - 0.5) * 0.2); bx.castShadow = true; g.add(bx); }
+  const R = rnd(9), ices: THREE.Mesh[] = []; for (let i = 0; i < 4; i++) { const bx = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.2, 0.22), ice); ices.push(bx); bx.position.set(-w / 2 + 0.22 + i * 0.22, h - 0.02 + R() * 0.04, (R() - 0.5) * 0.18); bx.rotation.set((R() - 0.5) * 0.2, (R() - 0.5) * 0.6, (R() - 0.5) * 0.2); bx.castShadow = true; g.add(bx); }
+  g.userData.ice = ices;
   g.position.set(CHEST.at[0], 0, CHEST.at[1]); g.rotation.y = Math.PI;
   return shadowed(g);
 };

@@ -34,8 +34,9 @@ const Inner: React.FC<{ skeleton: boolean; from: number }> = ({ skeleton, from }
   const keyD = new THREE.Vector3(...e.character.key.dir).applyQuaternion(qInv);
   const env: Env = { cam: [camD.x, camD.y, camD.z], light: [keyD.x, keyD.y, keyD.z], shadow: e.character.shadow, shadowStrength: e.character.shadowStrength, shadowLength: e.character.shadowLength };
   const poses = POSES.filter((c) => c.on(F)).map((c) => ({ ...c, p: c.pose(F) }));
-  const hand = (id: string) => { const p = poses.find((q) => q.id === id)!.p.handR as number[]; return new THREE.Vector3(p[0] * D_SCALE, p[1] * D_SCALE, p[2] * D_SCALE); };
-  A.update(F, cam, { hero: hand("hero"), trader1: poses.some((q) => q.id === "trader1") ? hand("trader1") : undefined });
+  const pt = (id: string, k: "handR" | "handL" | "hips") => { const q = poses.find((c) => c.id === id); if (!q) return undefined; const p = q.p[k] as number[]; return new THREE.Vector3(p[0] * D_SCALE, p[1] * D_SCALE, p[2] * D_SCALE); };
+  const heroHips = pt("hero", "hips");
+  A.update(F, cam, { hero: pt("hero", "handR"), heroL: pt("hero", "handL"), heroHead: heroHips ? heroHips.clone().add(new THREE.Vector3(0, 1.85 * D_SCALE, 0)) : undefined, trader1: pt("trader1", "handR"), merchant: pt("merchant", "handR") });
   const night = isNight(F), lamps = night ? [{ pos: [A.lampAt.x / D_SCALE, (A.lampAt.y + 0.2) / D_SCALE, A.lampAt.z / D_SCALE] as [number, number, number], color: "#ffab4a", strength: 1.1, reach: 4 }] : [];
   useLayoutEffect(() => {
     const gs = poses.map((c) => { const g = buildCharacter(c.p, c.style, env); if (skeleton) addSkeletonOverlay(g); return g; });

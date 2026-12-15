@@ -4,7 +4,7 @@
 
 export const FPS = 30, WIDTH = 1080, HEIGHT = 1920;
 /** the voice: public/voice/kendi_basah_id.wav = 90.95 s */
-export const FRAMES = 2729;
+export const FRAMES = 2729;   // 0-2728
 /** 1 D = 0.5 m (same as the kit example) */
 export const D_SCALE = 0.5;
 export const m2D = (m: number) => m / D_SCALE;
@@ -49,6 +49,9 @@ export const CHEST = { at: [-0.25, 2.05] as [number, number], w: 1.05, d: 0.62, 
 // ---------- the cast (marks on the ground, m) ----------
 export const HERO_AT: [number, number] = [0.86, -1.87];
 export const MERCHANT_AT: [number, number] = [0.68, 1.8];
+/** panel 21: the merchant at dawn, by his own (borrowed) kendi beside his stall */
+export const KENDI2_AT: [number, number] = [2.2, 2.3];
+export const MERCHANT_END_AT: [number, number] = [1.6, 1.92];
 export const TRADER1_AT: [number, number] = [-4.1, -2.0];
 export const TRADER2_AT: [number, number] = [-2.6, 2.05];
 
